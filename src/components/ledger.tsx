@@ -18,9 +18,11 @@ export function Ledger({ page }: { page: string }) {
     [deleted, setDeleted] = useState(false),
     [limit, setLimit] = useState(40)
   const [selected, setSelected] = useState<string[]>([])
-  const { manager, me, run, write } = useApp()
+  const { manager, me, run, write, phone } = useApp()
+  const compact = !manager || phone
   const [expanded, setExpanded] = useState(false)
   const [bulk, setBulk] = useState(false)
+  const active = Object.values(filters).filter(Boolean).length + +!!from + +!!to + +deleted
   const reports = page === 'reports'
   const [query, setQuery] = useState(search)
   useEffect(() => {
@@ -120,14 +122,14 @@ export function Ledger({ page }: { page: string }) {
   const key = (x: Tx) => x.date.slice(0, group === 'Daily' ? 10 : 7)
   return (
     <div className="stack">
-      <section className={'card filters ' + (!manager && !expanded ? 'compact-filter' : '')}>
+      <section className={'card filters ' + (compact && !expanded ? 'compact-filter' : '')}>
         <input
           aria-label="Filter transactions"
           placeholder={t('Search transactions...')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        {!manager && (
+        {compact && (
           <button
             className="textbutton show-filters"
             aria-expanded={expanded}
@@ -135,9 +137,10 @@ export function Ledger({ page }: { page: string }) {
           >
             <SlidersHorizontal size={17} />
             {t('Filters')}
+            {!!active && <span className="count">{active}</span>}
           </button>
         )}
-        {!manager && write && !reports && (
+        {compact && write && !reports && (
           <button
             className="textbutton"
             aria-pressed={bulk}
@@ -333,7 +336,7 @@ export function Ledger({ page }: { page: string }) {
               <div className="inline ledger">
                 {!reports &&
                   write &&
-                  (manager || bulk) &&
+                  (!compact || bulk) &&
                   !deleted &&
                   x.kind === 'expense' &&
                   !x.origin &&
@@ -372,27 +375,46 @@ export function Details({ id }: { id: string }) {
   const attachment = d.transaction_attachments.find((a) => a.transaction_id === id)
   const can = write && !x.origin && (manager || x.created_by === me.user_id)
   const recurring = d.recurring_transactions.find((y) => y.transaction_id === id && y.active)
+  const accountName = (key: string | null) => d.accounts.find((a) => a.id === key)?.name
+  const facts: [string, string | null | undefined][] = [
+    ['Member', member(x.member_id)?.name],
+    [
+      'Category',
+      [cat(x.category_id)?.name, d.subcategories.find((c) => c.id === x.subcategory_id)?.name]
+        .filter(Boolean)
+        .join(' · '),
+    ],
+    ['Account', [accountName(x.account_id), accountName(x.destination_id)].filter(Boolean).join(' → ')],
+    ['Payment method', d.payment_methods.find((a) => a.id === x.method_id)?.name],
+    ['Notes', x.notes],
+    [
+      'Tags',
+      d.transaction_tags
+        .filter((y) => y.transaction_id === id)
+        .map((y) => '#' + d.tags.find((a) => a.id === y.tag_id)?.name)
+        .join(' '),
+    ],
+  ]
   return (
     <Card title={x.title} to="transactions">
       <div className="stack">
-        <h1>{money(x.amount, true)}</h1>
-        <p>
-          {x.kind} · {dateLabel(x.date)} · {x.time.slice(0, 5)}
-        </p>
-        <p>
-          {member(x.member_id)?.name} · {cat(x.category_id)?.name}{' '}
-          {d.subcategories.find((c) => c.id === x.subcategory_id)?.name} ·{' '}
-          {d.accounts.find((a) => a.id === x.account_id)?.name}{' '}
-          {x.destination_id && '→ ' + d.accounts.find((a) => a.id === x.destination_id)?.name} ·{' '}
-          {d.payment_methods.find((a) => a.id === x.method_id)?.name}
-        </p>
-        <p>{x.notes}</p>
-        <p>
-          {d.transaction_tags
-            .filter((y) => y.transaction_id === id)
-            .map((y) => '#' + d.tags.find((a) => a.id === y.tag_id)?.name)
-            .join(' ')}
-        </p>
+        <div className="receipt">
+          <h1>{money(x.amount, true)}</h1>
+          <p>
+            <span className="capitalize">{t(x.kind[0].toUpperCase() + x.kind.slice(1))}</span> ·{' '}
+            {dateLabel(x.date, 'dd MMM yyyy')} · {x.time.slice(0, 5)}
+          </p>
+        </div>
+        <dl className="facts">
+          {facts
+            .filter(([, value]) => value)
+            .map(([label, value]) => (
+              <div key={label}>
+                <dt>{t(label)}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+        </dl>
         {attachment && (
           <a
             href={'/files?path=' + encodeURIComponent(attachment.path)}
@@ -461,11 +483,15 @@ export function Details({ id }: { id: string }) {
 }
 
 export function Accounts({ id }: { id?: string }) {
-  const { d, live, open, manager, member } = useApp()
+  const { d, live, open, manager, member, phone } = useApp()
   return (
     <div className="stack">
       {manager && (
-        <Button className="self-start" onClick={() => open('Transfer Money')}>
+        <Button
+          className={phone ? '' : 'self-start'}
+          variant={phone ? 'outline' : 'default'}
+          onClick={() => open('Transfer Money')}
+        >
           Transfer Money
         </Button>
       )}
@@ -484,22 +510,24 @@ export function Accounts({ id }: { id?: string }) {
               }
             >
               <div className="stack">
-                <div className="row">
+                <div className="row actionrow">
                   <div>
                     <h2>{money(amount, true)}</h2>
                     <small>
                       {a.type} · {member(a.member_id)?.name || 'Family'} · Opening {money(a.opening)}
                     </small>
                   </div>
-                  {manager && !a.archived && (
-                    <button className="textbutton" onClick={() => open('Reconcile', a.id)}>
-                      Reconcile
-                    </button>
-                  )}
                   {manager && (
-                    <Action ask cmd={{ op: 'archive', id: a.id, archived: !a.archived }}>
-                      {a.archived ? 'Restore' : 'Archive'}
-                    </Action>
+                    <span className="rowactions">
+                      {!a.archived && (
+                        <button className="textbutton" onClick={() => open('Reconcile', a.id)}>
+                          Reconcile
+                        </button>
+                      )}
+                      <Action ask cmd={{ op: 'archive', id: a.id, archived: !a.archived }}>
+                        {a.archived ? 'Restore' : 'Archive'}
+                      </Action>
+                    </span>
                   )}
                 </div>
                 {a.type === 'Credit Card' && <p>Outstanding {money(Math.max(0, -amount))}</p>}

@@ -113,6 +113,7 @@ export function Goals() {
 export function Bills({ calendar }: { calendar: boolean }) {
   const { d, open, today, manager, member, current } = useApp()
   const bills = [...d.bills].sort((a, b) => a.date.localeCompare(b.date))
+  const from = parseISO(current.from)
   const payment = (id: string) => d.bill_payments.find((p) => p.bill_id === id)
   return (
     <Card
@@ -127,8 +128,16 @@ export function Bills({ calendar }: { calendar: boolean }) {
       {calendar && (
         <div className="calendar">
           {eachDayOfInterval({ start: parseISO(current.from), end: parseISO(current.to) }).map((day) => (
-            <div key={iso(day)}>
-              <small>{format(day, 'EEE d')}</small>
+            <div
+              key={iso(day)}
+              className={iso(day) === today ? 'today' : ''}
+              style={
+                day.getDate() === from.getDate() ? { gridColumnStart: from.getDay() + 1 } : undefined
+              }
+            >
+              <small>
+                {format(day, 'EEE')} <b>{format(day, 'd')}</b>
+              </small>
               {bills
                 .filter((b) => b.date === iso(day))
                 .map((b) => (
@@ -153,7 +162,9 @@ export function Bills({ calendar }: { calendar: boolean }) {
                 <div>
                   <strong>{b.name}</strong>
                   <small>
-                    {dateLabel(b.date)} · {b.frequency} · {member(b.member_id)?.name}
+                    {[dateLabel(b.date, 'dd MMM yyyy'), b.frequency, member(b.member_id)?.name]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </small>
                 </div>
                 <div>
@@ -173,7 +184,7 @@ export function Bills({ calendar }: { calendar: boolean }) {
                   )}
                 </div>
                 {manager && !paid && !b.cancelled && (
-                  <span>
+                  <span className="rowactions">
                     <button className="textbutton" onClick={() => open('Pay bill', b.id)}>
                       Mark paid
                     </button>

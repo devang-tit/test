@@ -26,6 +26,9 @@ import {
 } from 'lucide-react'
 import { Link, useApp, Avatar, Empty, Line, Meter, Badge, dateLabel, Dialog, useUI } from './common'
 import { money, sum, pct } from '@/lib/money'
+import { Spending } from './dashboard'
+
+const roleName = (role: string) => role[0].toUpperCase() + role.slice(1)
 
 export function PersonalNav({ path, desktop = false }: { path: string; desktop?: boolean }) {
   const { open, write, t } = useApp()
@@ -75,7 +78,7 @@ export function PersonalMenu({
   children: ReactNode
 }) {
   const { show } = useUI()
-  const { me, d, t } = useApp()
+  const { me, d, t, manager } = useApp()
   return (
     <Dialog title={t('More')} close={() => show(false)}>
       <Link to="profile" className="who">
@@ -83,7 +86,7 @@ export function PersonalMenu({
         <div>
           <strong>{me.name}</strong>
           <small>
-            {d.family.name} · {t(me.role === 'viewer' ? 'Viewer' : 'Member')}
+            {d.family.name} · {t(roleName(me.role))}
           </small>
         </div>
         <ChevronRight size={18} />
@@ -93,9 +96,8 @@ export function PersonalMenu({
           .flatMap(([, items]) => items)
           .filter(
             ([key]) =>
-              !['dashboard', 'family/invitations', 'reports', 'transactions', 'notifications'].includes(
-                key,
-              ),
+              !['dashboard', 'reports', 'transactions', 'notifications'].includes(key) &&
+              (manager || key !== 'family/invitations'),
           )
           .map(([key, label, Icon]) => (
             <Link key={key} to={key}>
@@ -122,10 +124,10 @@ export function PersonalTitle({
   setPeriod: (n: number) => void
   action?: string
 }) {
-  const { d, me, t, hour, period, current, write, open } = useApp()
+  const { d, me, t, hour, period, current, open } = useApp()
   const home = path === 'dashboard'
   return (
-    <div className={'personal-title ' + (home ? 'welcome' : '')}>
+    <div className={'personal-title ' + (home ? 'welcome ' : '') + (monthly ? 'monthly' : '')}>
       {home ? (
         <div>
           <h1>
@@ -135,7 +137,7 @@ export function PersonalTitle({
           <Link to="family">
             <Users size={15} />
             {d.family.name}
-            <span className="role-tag">{t(write ? 'Member' : 'Viewer')}</span>
+            <span className="role-tag">{t(roleName(me.role))}</span>
           </Link>
         </div>
       ) : (
@@ -235,23 +237,30 @@ function Balance() {
 }
 
 function Shortcuts() {
-  const { d, write, t, open, go } = useApp()
+  const { d, write, manager, t, open, go } = useApp()
   type Shortcut = [string, LucideIcon, () => void]
-  const items: Shortcut[] = write
+  const items: Shortcut[] = manager
     ? [
         ['Add Expense', ArrowUpRight, () => open('Add Expense')],
         ['Add Income', ArrowDownLeft, () => open('Add Income')],
-        d.savings_goals.length
-          ? ['Add Savings', PiggyBank, () => open('Add Savings')]
-          : ['Split Expenses', Users, () => open('Split Expenses')],
-        ['Shopping List', ShoppingBasket, () => go('shopping-list')],
+        ['Transfer Money', ArrowLeftRight, () => open('Transfer Money')],
+        ['Add Bill', ReceiptText, () => open('Add Bill')],
       ]
-    : [
-        ['Budgets', ChartPie, () => go('budgets')],
-        ['Bills', ReceiptText, () => go('bills')],
-        ['Savings Goals', PiggyBank, () => go('savings')],
-        ['Family', Users, () => go('family')],
-      ]
+    : write
+      ? [
+          ['Add Expense', ArrowUpRight, () => open('Add Expense')],
+          ['Add Income', ArrowDownLeft, () => open('Add Income')],
+          d.savings_goals.length
+            ? ['Add Savings', PiggyBank, () => open('Add Savings')]
+            : ['Split Expenses', Users, () => open('Split Expenses')],
+          ['Shopping List', ShoppingBasket, () => go('shopping-list')],
+        ]
+      : [
+          ['Budgets', ChartPie, () => go('budgets')],
+          ['Bills', ReceiptText, () => go('bills')],
+          ['Savings Goals', PiggyBank, () => go('savings')],
+          ['Family', Users, () => go('family')],
+        ]
   return (
     <div className="shortcuts">
       {items.map(([label, Icon, click], i) => (
@@ -426,6 +435,7 @@ function Targets() {
 }
 
 export function PersonalHome() {
+  const { manager } = useApp()
   return (
     <div className="personal-home">
       <Balance />
@@ -435,6 +445,7 @@ export function PersonalHome() {
       <div className="plans">
         <ComingUp />
         <Targets />
+        {manager && <Spending />}
       </div>
     </div>
   )

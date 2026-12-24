@@ -2,7 +2,17 @@
 import { useState, useRef } from 'react'
 import { toast } from 'sonner'
 import { QRCodeSVG } from 'qrcode.react'
-import { ChevronDown, Plus } from 'lucide-react'
+import {
+  ArrowDownLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
+  ChartPie,
+  ChevronDown,
+  PiggyBank,
+  ReceiptText,
+  Split,
+  type LucideIcon,
+} from 'lucide-react'
 import { useApp, Dialog, icons, type Modal, type Cmd } from './common'
 import { Button } from './ui/button'
 import { paise, decimal, split, shift, balance, sum, spend, money } from '@/lib/money'
@@ -59,6 +69,15 @@ function Check({ name, label, checked = false }: { name: string; label: string; 
       {label}
     </label>
   )
+}
+const quick: Record<string, [LucideIcon, number]> = {
+  'Add Expense': [ArrowUpRight, 0],
+  'Add Income': [ArrowDownLeft, 1],
+  'Transfer Money': [ArrowLeftRight, 2],
+  'Add Bill': [ReceiptText, 3],
+  'Create Budget': [ChartPie, 1],
+  'Split Expenses': [Split, 2],
+  'Add Savings': [PiggyBank, 2],
 }
 const operations: Record<string, string> = {
   Reconcile: 'reconcile',
@@ -119,12 +138,17 @@ export function Editor({ modal, close }: { modal: Modal | null; close: () => voi
             'Add Income',
             ...(manager ? ['Transfer Money', 'Add Bill', 'Create Budget'] : ['Split Expenses']),
             ...(d.savings_goals.length ? ['Add Savings'] : []),
-          ].map((x) => (
-            <button key={x} onClick={() => open(x)}>
-              <Plus />
-              {t(x)}
-            </button>
-          ))}
+          ].map((x) => {
+            const [Icon, tone] = quick[x]
+            return (
+              <button key={x} onClick={() => open(x)}>
+                <span className={'shortcut tone' + tone}>
+                  <Icon size={21} />
+                </span>
+                {t(x)}
+              </button>
+            )
+          })}
         </div>
       ) : (
         <Form key={modal.name + modal.id} modal={modal} close={close} />

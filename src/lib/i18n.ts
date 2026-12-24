@@ -1,4 +1,8 @@
-const rows = `Viewer|दर्शक|દર્શક
+const rows = `Owner|मालिक|માલિક
+Admin|एडमिन|એડમિન
+Tags|टैग|ટૅગ
+Transfer|ट्रांसफ़र|ટ્રાન્સફર
+Viewer|दर्शक|દર્શક
 Family balance|परिवार का बैलेंस|પરિવારનું બેલેન્સ
 Hide balance|बैलेंस छिपाएँ|બેલેન્સ છુપાવો
 Show balance|बैलेंस दिखाएँ|બેલેન્સ બતાવો

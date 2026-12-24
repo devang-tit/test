@@ -1,3 +1,4 @@
+import { headers } from 'next/headers'
 import { redirect, notFound } from 'next/navigation'
 import { identity, snapshot } from '@/lib/server'
 import { configured, demo } from '@/lib/config'
@@ -50,5 +51,7 @@ export default async function Page({ params }: { params: Promise<{ path?: string
   const hour = Number(
     now.toLocaleTimeString('en-GB', { timeZone: data.family.timezone, hour: '2-digit' }),
   )
-  return <Workspace initial={data} user={user} today={today} hour={hour} />
+  // A first guess so phones receive the phone layout in the initial HTML. The browser width decides after that.
+  const phone = /mobi|android|iphone/i.test((await headers()).get('user-agent') || '')
+  return <Workspace initial={data} user={user} today={today} hour={hour} phone={phone} />
 }

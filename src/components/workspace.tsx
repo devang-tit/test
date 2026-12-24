@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation'
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MotionConfig, motion } from 'motion/react'
@@ -62,7 +62,13 @@ import { Dashboard } from './dashboard'
 import { PersonalNav, PersonalHome, PersonalMenu, PersonalTitle } from './personal'
 import { Pages } from './pages'
 import { Editor } from './forms'
-type Props = { initial: Data; user: string; today: string; hour: number }
+type Props = { initial: Data; user: string; today: string; hour: number; phone?: boolean }
+const narrow = '(max-width: 899px)'
+const watchWidth = (listener: () => void) => {
+  const query = matchMedia(narrow)
+  query.addEventListener('change', listener)
+  return () => query.removeEventListener('change', listener)
+}
 const groups: [string, [string, string, LucideIcon][]][] = [
   [
     'Main',
@@ -118,7 +124,12 @@ export function Workspace(props: Props) {
     </QueryClientProvider>
   )
 }
-function Shell({ initial, user, today, hour }: Props) {
+function Shell({ initial, user, today, hour, phone: guess = false }: Props) {
+  const phone = useSyncExternalStore(
+    watchWidth,
+    () => matchMedia(narrow).matches,
+    () => guess,
+  )
   const path = usePathname().slice(1) || 'dashboard'
   const { drawer, collapsed, show, toggle } = useUI()
   const [modal, setModal] = useState<Modal | null>(null),
@@ -344,13 +355,15 @@ function Shell({ initial, user, today, hour }: Props) {
   )
     return null
   const role = data.family_members.find((m) => m.active && m.user_id === user)?.role
-  const personal = role === 'member' || role === 'viewer'
+  // Every role shares the app-style shell on phones. Owners and admins get the sidebar on wide screens.
+  const personal = phone || role === 'member' || role === 'viewer'
   return (
     <Context.Provider
       value={viewModel({
         data,
         user,
         ...clock,
+        phone,
         online,
         period,
         go,
@@ -367,6 +380,7 @@ function Shell({ initial, user, today, hour }: Props) {
         className={
           'app ' +
           (personal ? 'personal ' : '') +
+          (phone ? 'phone ' : '') +
           (theme ? 'dark ' : '') +
           (collapsed ? 'collapsed ' : '') +
           (drawer ? 'drawer' : '')
@@ -594,7 +608,7 @@ function Sidebar({ path }: { path: string }) {
   )
 }
 function Heading({ path, setPeriod }: { path: string; setPeriod: (n: number) => void }) {
-  const { period, current, hour, me, t, write, manager, open } = useApp()
+  const { period, current, hour, me, t, write, manager, phone, open } = useApp()
   const title =
     groups.flatMap((g) => g[1]).find((x) => x[0] === path)?.[1] ||
     ({ calendar: 'Calendar', profile: 'Profile' } as Record<string, string>)[path] ||
@@ -623,9 +637,12 @@ function Heading({ path, setPeriod }: { path: string; setPeriod: (n: number) => 
     'calendar',
   ].includes(path)
   const label = action[path] || 'Add Transaction'
-  if (!manager) {
-    const memberAction =
-      write && ['expenses', 'income', 'shopping-list', 'split-expenses', 'transactions'].includes(path)
+  if (!manager || phone) {
+    const memberAction = manager
+      ? path === 'dashboard' || ![...Object.keys(action), 'transactions'].includes(path)
+        ? undefined
+        : label
+      : write && ['expenses', 'income', 'shopping-list', 'split-expenses', 'transactions'].includes(path)
         ? label
         : undefined
     return (

@@ -130,3 +130,34 @@ test('viewer has a read-only personal workspace on all household screens', async
     await db.close()
   }
 })
+
+test('owner receives the phone workspace with full management controls', async () => {
+  const db = await database()
+  try {
+    const user = '22222222-1111-4111-8111-111111111111'
+    const initial = await rpc(db, user)
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' })
+    const render = (path) =>
+      renderToString(
+        React.createElement(
+          PathnameContext.Provider,
+          { value: '/' + path },
+          React.createElement(Workspace, { initial, today, user, hour: 9, phone: true }),
+        ),
+      )
+    for (const [path, expected] of [
+      ['dashboard', /Family balance[\s\S]*Transfer Money[\s\S]*Family Spending/],
+      ['transactions', /Add Transaction[\s\S]*Filters/],
+      ['accounts', /Add Account[\s\S]*Reconcile[\s\S]*Archive/],
+      ['bills', /Add Bill[\s\S]*Mark paid/],
+      ['family', /Invite Member[\s\S]*Make owner/],
+      ['settings', /Family Settings/],
+    ]) {
+      const html = render(path)
+      assert.ok(html.includes('phone-nav') && !html.includes('<aside'), path)
+      assert.match(html, expected, path)
+    }
+  } finally {
+    await db.close()
+  }
+})

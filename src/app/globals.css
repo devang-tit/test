@@ -645,6 +645,8 @@ main {
   justify-content: space-between;
 }
 .ring {
+  /* Tailwind also has a ring utility, which would draw a box around the chart. */
+  box-shadow: none;
   position: relative;
   width: 47%;
   aspect-ratio: 1;

@@ -46,6 +46,7 @@ export type Session = {
   user: string
   today: string
   hour: number
+  phone: boolean
   online: string[]
   period: number
   go: (page: string) => void
@@ -307,6 +308,17 @@ export function Dialog({
   close: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const start = useRef<number | null>(null)
+  const drag = (y: number) => {
+    if (start.current !== null)
+      dialog.current!.style.transform = 'translateY(' + Math.max(0, y - start.current) + 'px)'
+  }
+  const release = (y?: number) => {
+    const from = start.current
+    start.current = null
+    dialog.current!.style.transform = ''
+    if (from !== null && y !== undefined && y - from > 90) close()
+  }
   useEffect(() => {
     const el = dialog.current!
     el.showModal()
@@ -322,7 +334,15 @@ export function Dialog({
       }}
     >
       <div className="stack">
-        <div className="row">
+        <div
+          className="row sheet-head"
+          onTouchStart={(e) => {
+            if (matchMedia('(max-width: 620px)').matches) start.current = e.touches[0].clientY
+          }}
+          onTouchMove={(e) => drag(e.touches[0].clientY)}
+          onTouchEnd={(e) => release(e.changedTouches[0].clientY)}
+          onTouchCancel={() => release()}
+        >
           <h2>{title}</h2>
           <button aria-label="Close" onClick={close}>
             <X />

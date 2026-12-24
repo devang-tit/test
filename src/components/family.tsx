@@ -49,12 +49,12 @@ export function Family({ invitations }: { invitations: boolean }) {
             <div>
               <strong>{m.name}</strong>
               <small>
-                {m.relationship} ·{' '}
+                {m.relationship && m.relationship + ' · '}
                 {me.id === m.id || online.includes(m.user_id || '') ? 'Online' : 'Offline'}
               </small>
             </div>
             {me.role === 'owner' && m.id !== me.id ? (
-              <div className="inline wrap">
+              <div className="inline wrap rowactions">
                 <select
                   className="mini"
                   aria-label="Role"
@@ -75,7 +75,7 @@ export function Family({ invitations }: { invitations: boolean }) {
                 </Action>
               </div>
             ) : (
-              m.role
+              <span className="role-tag capitalize">{m.role}</span>
             )}
           </div>
         ))}

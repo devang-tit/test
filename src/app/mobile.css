@@ -1,0 +1,433 @@
+/* Phone layout, shared by every role. The .phone class is set below 900px in workspace.tsx. */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+body:has(.app.dark) {
+  background: #0e1626;
+}
+.receipt h1 {
+  font-size: 34px;
+}
+.facts {
+  margin: 0;
+}
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.facts > div:last-child {
+  border: 0;
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  font-weight: 560;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.rowactions {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.count {
+  min-width: 19px;
+  padding: 0 5px;
+  border-radius: 20px;
+  background: var(--green);
+  color: var(--card);
+  font-size: 11px;
+  line-height: 19px;
+  text-align: center;
+}
+.calendar .today {
+  background: var(--mint);
+}
+.choices .shortcut {
+  width: 42px;
+  border-radius: 14px;
+}
+
+/* Header */
+.phone button,
+.phone a,
+.phone select,
+.phone summary {
+  touch-action: manipulation;
+}
+.phone button:active:not(:disabled),
+.phone a:active {
+  transform: scale(0.97);
+}
+.phone header {
+  position: sticky;
+  top: 0;
+  max-width: none;
+  padding-inline: max(var(--inset), calc((100% - 700px) / 2 + var(--inset)));
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.phone .tools > button,
+.phone .bell {
+  min-width: 44px;
+}
+.phone main {
+  padding-block: 8px 28px;
+}
+
+/* Titles keep their main action on the same line. */
+.phone .personal-title:not(.monthly) {
+  flex-wrap: nowrap;
+}
+.phone .personal-title:not(.monthly) .personal-tools {
+  width: auto;
+  flex: none;
+}
+.phone .personal-title .roundButton {
+  min-width: 44px;
+}
+.phone .personal-month button {
+  height: 44px;
+  min-width: 40px;
+}
+.phone .personal-title.welcome .personal-month button:not(:nth-child(2)) {
+  min-width: 34px;
+}
+.phone .personal-tools > .primary {
+  min-height: 44px;
+  border-radius: 13px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Controls are at least 44px tall. 16px text stops iOS zooming into fields. */
+.phone input:not([type='checkbox']),
+.phone select,
+.phone textarea {
+  min-height: 48px;
+  font-size: 16px;
+  border-radius: 13px;
+}
+.phone select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2378889a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  text-overflow: ellipsis;
+}
+.phone input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+}
+.phone .check {
+  min-height: 44px;
+}
+.phone .primary,
+.phone .outlineBtn,
+.phone .destructive {
+  min-height: 46px;
+  border-radius: 13px;
+}
+.phone .textbutton,
+.phone .cardhead > a,
+.phone .personal-panel > .row > a {
+  min-height: 44px;
+}
+.phone .cardhead {
+  min-height: 32px;
+  margin-bottom: 10px;
+}
+.phone .cardhead > a,
+.phone .cardhead > .textbutton,
+.phone .personal-panel > .row > a {
+  margin-block: -8px;
+}
+.phone .mini {
+  max-width: none;
+}
+.phone .pocket-tabs button {
+  min-height: 44px;
+}
+.phone .wallet-title button {
+  width: 44px;
+  height: 44px;
+  margin-block: -4px;
+}
+.phone .wallet-link {
+  min-height: 36px;
+}
+.phone .popover a,
+.phone .popover button {
+  min-height: 44px;
+}
+
+/* Lists */
+.phone .listrow {
+  flex-wrap: wrap;
+  font-size: 14px;
+  padding-block: 14px;
+}
+.phone .listrow small {
+  font-size: 12px;
+}
+.phone .listrow > div:nth-of-type(2):not(.rowactions) {
+  text-align: right;
+}
+.phone .actionrow {
+  flex-wrap: wrap;
+}
+.phone .rowactions {
+  display: flex;
+  flex-basis: 100%;
+  gap: 8px;
+}
+.phone .rowactions > * {
+  flex: 1;
+}
+.phone .rowactions .textbutton {
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--mint);
+}
+.phone .rowactions .textbutton.red {
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+  color: var(--red);
+}
+.phone .rowactions .mini {
+  flex-basis: 100%;
+}
+.phone .heat {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Transactions */
+.phone .filters > * {
+  flex-basis: 40%;
+}
+.phone .compact-filter > input:first-child {
+  flex: 1 1 0;
+}
+.phone .compact-filter > .show-filters {
+  flex: none;
+}
+.phone .filters > button {
+  justify-content: center;
+}
+.phone .ledger-totals {
+  gap: 8px;
+}
+.phone .ledger-totals small {
+  white-space: nowrap;
+}
+.phone .receipt {
+  text-align: center;
+  padding: 10px 0 4px;
+}
+
+/* Month view shows a dot on days with a bill. The list below has the details. */
+.phone .calendar {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.phone .calendar > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 6px 0;
+}
+.phone .calendar small {
+  font-size: 10px;
+  text-align: center;
+}
+.phone .calendar small b {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+}
+.phone .calendar strong {
+  width: 6px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--amber);
+  font-size: 0;
+}
+
+/* Bottom sheets */
+@media (max-width: 620px) {
+  dialog {
+    border-radius: 26px 26px 0 0;
+    max-height: 92dvh;
+    overscroll-behavior: contain;
+    transition: transform 0.12s;
+  }
+  dialog[open] {
+    animation: sheet 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  dialog > .stack {
+    padding-top: 0;
+    gap: 16px;
+  }
+  .sheet-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 24px 0 6px;
+    background: var(--card);
+    touch-action: none;
+  }
+  .sheet-head::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 38px;
+    height: 4px;
+    margin-left: -19px;
+    border-radius: 4px;
+    background: var(--border);
+  }
+  .sheet-head h2 {
+    font-size: 19px;
+  }
+  .sheet-head button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -8px;
+    color: var(--muted);
+  }
+  dialog form > .buttons {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding: 10px 0;
+    background: var(--card);
+  }
+  dialog .segmented button {
+    min-height: 44px;
+  }
+  .personal dialog .choices button {
+    flex-direction: column;
+    gap: 9px;
+    min-height: 104px;
+    padding: 12px 6px;
+    background: var(--bg);
+    color: var(--ink);
+  }
+}
+@keyframes sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Sign-in screens */
+@media (max-width: 620px) {
+  .center:has(> .auth) {
+    justify-content: flex-start;
+    padding: calc(190px + env(safe-area-inset-top)) 0 0;
+    background:
+      radial-gradient(circle at 85% 0, #18a47b88, transparent 300px),
+      linear-gradient(150deg, #04352a, #067a59 420px);
+  }
+  .card.auth {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    border: 0;
+    border-radius: 28px 28px 0 0;
+    padding: 30px 22px calc(28px + env(safe-area-inset-bottom));
+    animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .auth > .brand {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 26px);
+    left: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    color: white;
+    font-size: 27px;
+  }
+  .auth > .brand .logo {
+    width: 74px;
+    height: 74px;
+    border-radius: 22px;
+    box-shadow: 0 10px 28px #00000045;
+  }
+  .auth h1 {
+    font-size: 26px;
+  }
+  .auth input:not([type='checkbox']),
+  .auth select {
+    height: 52px;
+    font-size: 16px;
+    border-radius: 14px;
+  }
+  .auth .primary,
+  .auth .outlineBtn {
+    min-height: 52px;
+    border-radius: 14px;
+    font-size: 15px;
+  }
+  .auth form a,
+  .auth > a:not(.primary, .outlineBtn) {
+    min-height: 44px;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(40px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog[open],
+  .card.auth {
+    animation: none;
+  }
+}
+@media print {
+  .phone header {
+    position: static;
+  }
+}
+.phone .personal-title.welcome {
+  flex-wrap: nowrap;
+}
+.phone .personal-title.welcome > div:first-child {
+  min-width: 0;
+}
+.phone .personal-title.welcome .personal-tools {
+  flex: none;
+}
+.phone .mini {
+  padding-left: 12px;
+}
+.phone .cardhead .mini {
+  min-height: 44px;
+  font-size: 16px;
+}
+.phone .welcome .wave {
+  display: none;
+}
+.phone .listrow > strong:first-child + div {
+  text-align: right;
+}
+.phone .card .buttons > button {
+  flex: 1 1 auto;
+}
