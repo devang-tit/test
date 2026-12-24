@@ -6,6 +6,7 @@ import { browser, configured } from '@/lib/config'
 import { mutate, deleteUser, refresh } from '@/app/actions'
 import { paise } from '@/lib/money'
 import { Button } from './ui/button'
+import { Install } from './pwa'
 import { toast } from 'sonner'
 export const relations =
   'Father Mother Husband Wife Son Daughter Brother Sister Grandfather Grandmother Other'.split(' ')
@@ -310,6 +311,7 @@ export function Auth({
                 Continue with Google
               </Button>
             )}
+            {page === 'login' && <Install className="outlineBtn" />}
             {page === 'login' ? (
               <div className="row">
                 <NextLink href="/register">Register</NextLink>

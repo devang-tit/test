@@ -53,6 +53,7 @@ import {
   type Cmd,
 } from './common'
 import { Button } from './ui/button'
+import { Install } from './pwa'
 import { translator } from '@/lib/i18n'
 import { browser, demo, previewUsers } from '@/lib/config'
 import type { Data } from '@/lib/money'
@@ -213,8 +214,6 @@ function Shell({ initial, user, today, hour }: Props) {
       setTheme(localStorage.theme === 'dark')
       if (!navigator.onLine) offline()
     })
-    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production')
-      navigator.serviceWorker.register('/sw.js').catch(() => toast.error('Offline page unavailable'))
     return () => {
       cancelAnimationFrame(id)
       window.removeEventListener('keydown', key)
@@ -523,30 +522,6 @@ function Logout() {
       {t('Log out')}
     </button>
   )
-}
-type InstallEvent = Event & { prompt: () => Promise<void> }
-function Install() {
-  const [event, setEvent] = useState<InstallEvent>()
-  useEffect(() => {
-    const offer = (e: Event) => {
-      e.preventDefault()
-      setEvent(e as InstallEvent)
-    }
-    window.addEventListener('beforeinstallprompt', offer)
-    return () => window.removeEventListener('beforeinstallprompt', offer)
-  }, [])
-  return event ? (
-    <button
-      className="inline"
-      onClick={async () => {
-        await event.prompt()
-        setEvent(undefined)
-      }}
-    >
-      <Plus size={18} />
-      Install app
-    </button>
-  ) : null
 }
 function Alerts() {
   const { d } = useApp()
