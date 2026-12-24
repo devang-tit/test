@@ -10,14 +10,14 @@ async function session(role, width) {
   const context = await browser.newContext({ baseURL, viewport: { width, height: 860 } })
   const page = await context.newPage()
   page.setDefaultTimeout(20000)
-  await page.goto('/dashboard')
+  await page.goto(live ? '/dashboard' : '/demo/' + role.toLowerCase())
   if (live) {
     await page.getByLabel('Email').fill(process.env['TEST_' + role + '_EMAIL'])
     await page.getByLabel('Password').fill(process.env['TEST_' + role + '_PASSWORD'])
     await page.getByRole('button', { name: 'Sign in' }).click()
-    await page.getByText('Live', { exact: true }).waitFor()
+    await page.getByText('Live', { exact: true }).waitFor({ state: 'attached' })
   }
-  await page.locator('.metrics').waitFor()
+  await page.locator(role === 'OWNER' ? '.metrics' : '.personal-home').waitFor()
   return page
 }
 const numeric = async (p) =>
@@ -25,6 +25,16 @@ const numeric = async (p) =>
 try {
   const owner = await session('OWNER', 1366)
   const mobile = await session('MEMBER', 390)
+  if (!live) {
+    const viewer = await session('VIEWER', 360)
+    await viewer.getByText('Viewer', { exact: true }).waitFor()
+    assert.equal(await viewer.locator('.new-entry').count(), 0)
+    await viewer.locator('.phone-nav').getByText('History').click()
+    await viewer.locator('.filters').waitFor()
+    assert.equal(await viewer.locator('.ledger input[type=checkbox]').count(), 0)
+    assert.equal(await viewer.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+  }
+  assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
   await owner.waitForTimeout(600)
   const before = await numeric(owner)
   const title = 'Test groceries ' + Date.now()

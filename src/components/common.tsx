@@ -250,7 +250,7 @@ export function Avatar({
   )
 }
 export function Line({ x }: { x: Tx }) {
-  const { member, cat, d, t } = useApp(),
+  const { member, cat, d, t, manager } = useApp(),
     c = cat(x.category_id),
     m = member(x.member_id)
   const positive = ['income', 'refund', 'credit'].includes(x.kind)
@@ -264,6 +264,7 @@ export function Line({ x }: { x: Tx }) {
       <div className="truncate">
         <strong>{x.title}</strong>
         <small>
+          {!manager && m && <span className="paid-by">{m.name.split(' ')[0]} · </span>}
           {t(c?.name || (x.origin === 'reconcile' ? 'Wallet' : 'Transfer'))} ·{' '}
           {d.payment_methods.find((y) => y.id === x.method_id)?.name ||
             d.accounts.find((a) => a.id === x.account_id)?.name}

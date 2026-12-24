@@ -40,6 +40,11 @@ test('seeded server render of the dashboard and household pages', async () => {
       )
       assert.ok(html.includes('Patel Family'), path)
       if (path === 'dashboard') {
+        assert.match(html, /Rahul/)
+        for (const action of ['Add Expense', 'Add Income', 'Add Savings'])
+          assert.ok(html.includes(action))
+        for (const action of ['Add Bill', 'Create Budget', 'Transfer Money', 'Invitations'])
+          assert.ok(!html.includes(action))
         assert.ok(html.includes('₹85,000'))
         assert.ok(html.includes('₹60,000'))
       }
@@ -74,6 +79,53 @@ test('owner preview, translation changes and unread state', async () => {
     await rpc(db, user, { op: 'read', key: crypto.randomUUID(), id })
     assert.ok((await rpc(db, user)).profile.read_ids.includes(id))
     assert.ok(!(await rpc(db, uid)).profile.read_ids.includes(id))
+  } finally {
+    await db.close()
+  }
+})
+
+test('viewer has a read-only personal workspace on all household screens', async () => {
+  const db = await database()
+  try {
+    const user = '44444444-1111-4111-8111-111111111111'
+    const initial = await rpc(db, user)
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' })
+    const paths = [
+      'dashboard',
+      'transactions',
+      'expenses',
+      'income',
+      'savings',
+      'bills',
+      'budgets',
+      'shopping-list',
+      'split-expenses',
+      'accounts',
+      'family',
+      'settings',
+      'transactions/' + initial.transactions.find((x) => x.created_by === user).id,
+    ]
+    for (const path of paths) {
+      const html = renderToString(
+        React.createElement(
+          PathnameContext.Provider,
+          { value: '/' + path },
+          React.createElement(Workspace, { initial, today, user, hour: 9 }),
+        ),
+      )
+      assert.ok(html.includes('phone-nav') && !html.includes('<aside'), path)
+      assert.doesNotMatch(
+        html,
+        /Quick actions|Add Transaction|Add Income|Add Expense|Add Savings|Select expenses|Create List|Mark paid|Duplicate|Restore|Import transactions|Invite Member|type="checkbox"/,
+        path,
+      )
+      if (path === 'dashboard') {
+        assert.match(html, /Neha/)
+        assert.match(html, /Viewer/)
+        assert.match(html, /₹85,000/)
+        assert.match(html, /Family balance/)
+      }
+    }
   } finally {
     await db.close()
   }

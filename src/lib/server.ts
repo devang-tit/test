@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
-import { url, key, demo } from './config'
+import { url, key, demo, previewUsers } from './config'
 import type { Data } from './money'
 export async function supabase() {
   const jar = await cookies()
@@ -18,7 +18,10 @@ export async function supabase() {
   })
 }
 export async function identity() {
-  if (demo) return '22222222-1111-4111-8111-111111111111'
+  if (demo) {
+    const role = (await cookies()).get('gk-preview')?.value
+    return previewUsers[role === 'member' || role === 'viewer' ? role : 'owner']
+  }
   const { data } = await (await supabase()).auth.getUser()
   return data.user?.id
 }

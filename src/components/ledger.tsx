@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
-import { Download, Printer, ArrowRight } from 'lucide-react'
+import { Download, Printer, ArrowRight, SlidersHorizontal } from 'lucide-react'
 import { useApp, Card, Link, Empty, Line, dateLabel } from './common'
 import { Charts } from './dashboard'
 import { Button } from './ui/button'
@@ -18,7 +18,9 @@ export function Ledger({ page }: { page: string }) {
     [deleted, setDeleted] = useState(false),
     [limit, setLimit] = useState(40)
   const [selected, setSelected] = useState<string[]>([])
-  const { manager, me, run } = useApp()
+  const { manager, me, run, write } = useApp()
+  const [expanded, setExpanded] = useState(false)
+  const [bulk, setBulk] = useState(false)
   const reports = page === 'reports'
   const [query, setQuery] = useState(search)
   useEffect(() => {
@@ -118,13 +120,35 @@ export function Ledger({ page }: { page: string }) {
   const key = (x: Tx) => x.date.slice(0, group === 'Daily' ? 10 : 7)
   return (
     <div className="stack">
-      <section className="card filters">
+      <section className={'card filters ' + (!manager && !expanded ? 'compact-filter' : '')}>
         <input
           aria-label="Filter transactions"
           placeholder={t('Search transactions...')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
+        {!manager && (
+          <button
+            className="textbutton show-filters"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            <SlidersHorizontal size={17} />
+            {t('Filters')}
+          </button>
+        )}
+        {!manager && write && !reports && (
+          <button
+            className="textbutton"
+            aria-pressed={bulk}
+            onClick={() => {
+              setSelected([])
+              setBulk(!bulk)
+            }}
+          >
+            {t(bulk ? 'Done' : 'Select expenses')}
+          </button>
+        )}
         <input
           aria-label="From date"
           type="date"
@@ -163,7 +187,7 @@ export function Ledger({ page }: { page: string }) {
           <option>Daily</option>
           <option>Monthly</option>
         </select>
-        {!reports && (
+        {!reports && write && (
           <label className="check">
             <input type="checkbox" checked={deleted} onChange={(e) => setDeleted(e.target.checked)} />
             Deleted
@@ -194,7 +218,7 @@ export function Ledger({ page }: { page: string }) {
         </button>
       </section>
       {!deleted && (
-        <div className="gridcards">
+        <div className="gridcards ledger-totals">
           {[
             [t('Income'), money(income)],
             [t('Expenses'), money(expenses)],
@@ -269,7 +293,7 @@ export function Ledger({ page }: { page: string }) {
         </>
       )}
       <Card title={t('Transactions') + ' · ' + rows.length}>
-        {!!selected.length && (
+        {write && !!selected.length && (
           <label>
             Change category for selected expenses
             <select
@@ -308,6 +332,8 @@ export function Ledger({ page }: { page: string }) {
               )}
               <div className="inline ledger">
                 {!reports &&
+                  write &&
+                  (manager || bulk) &&
                   !deleted &&
                   x.kind === 'expense' &&
                   !x.origin &&

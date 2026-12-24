@@ -1,0 +1,948 @@
+/* The member app has its own navigation and layout. Manager pages retain the sidebar. */
+.personal {
+  --side: 0px;
+  --inset: clamp(15px, 4.35vw, 24px);
+  --edge: 18px;
+  --panel-gap: 16px;
+  --round: 21px;
+  --panel-shadow: 0 4px 16px rgb(20 64 74 / 4%);
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+.personal:not(.dark) {
+  --bg: #f5f8f8;
+  --ink: #112c30;
+  --muted: #64747c;
+  --border: #e6ebec;
+  --green: #047b5e;
+}
+.personal .content {
+  margin: 0;
+}
+.personal header,
+.personal main {
+  margin: auto;
+  max-width: 700px;
+  padding-inline: var(--inset);
+}
+.personal main {
+  padding-block: 12px 24px;
+}
+.personal header {
+  height: auto;
+  min-height: calc(64px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  background: transparent;
+  border: 0;
+  gap: 6px;
+}
+.personal .brand {
+  color: var(--ink);
+  font-size: 18px;
+  gap: 7px;
+  letter-spacing: -0.65px;
+}
+.personal .logo {
+  width: 31px;
+  height: 31px;
+}
+.personal .tools {
+  gap: 0;
+}
+.personal .tools > button,
+.personal .bell,
+.personal .roundButton {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  color: var(--subtle);
+}
+.personal .bell b {
+  right: 2px;
+  top: 4px;
+}
+.personal .tools .user {
+  margin-left: 5px;
+}
+.personal .tools .user svg {
+  display: none;
+}
+.personal .tools .user .avatar {
+  outline: 2px solid var(--card);
+  box-shadow: 0 0 0 3px var(--border);
+}
+.personal .status {
+  display: none;
+}
+.personal .status.red {
+  display: flex;
+  position: absolute;
+  top: calc(100% - 3px);
+  right: var(--inset);
+  font-size: 11px;
+}
+.personal .popover {
+  top: 100%;
+  width: 238px;
+  right: var(--inset);
+  border-radius: 20px;
+  gap: 6px;
+}
+.personal .popover a,
+.personal .popover button {
+  min-height: 38px;
+}
+.personal .popover .capitalize {
+  margin-top: -5px;
+}
+.personal-nav {
+  display: flex;
+  align-items: center;
+}
+.wide-nav {
+  display: none;
+}
+.phone-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 11;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 24px #09292b08;
+  padding: 7px 8px calc(8px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+}
+.personal-nav > a,
+.personal-nav > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-height: 52px;
+  font-size: 11.5px;
+  font-weight: 540;
+  color: var(--muted);
+  border-radius: 12px;
+}
+.personal-nav svg {
+  width: 21px;
+  height: 21px;
+}
+.personal-nav .chosen,
+.personal-nav > *:hover {
+  color: var(--green);
+  font-weight: 680;
+}
+.personal-nav .chosen svg {
+  fill: var(--mint);
+  stroke-width: 2.2;
+}
+.personal-nav .new-entry,
+.personal-nav .new-entry:hover {
+  flex: none;
+  width: 55px;
+  height: 55px;
+  margin: -25px 2px 0;
+  color: white;
+  background: linear-gradient(140deg, #0cb88a, #007956);
+  border-radius: 50%;
+  box-shadow:
+    0 5px 16px #00865e45,
+    0 0 0 5px var(--card);
+}
+.new-entry svg {
+  width: 28px;
+  height: 28px;
+}
+.personal-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 6px;
+  margin: 2px 0 18px;
+}
+.personal-title h1 {
+  font-size: clamp(20px, 5.3vw, 26px);
+  letter-spacing: -0.75px;
+  overflow-wrap: anywhere;
+}
+.personal-title .inline {
+  gap: 0;
+}
+.personal-title .roundButton {
+  margin-left: -10px;
+}
+.personal-title.welcome > div:first-child > a {
+  color: var(--muted);
+  margin-top: 4px;
+  gap: 5px;
+  font-weight: 500;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.role-tag {
+  border-radius: 6px;
+  padding: 2px 7px;
+  background: var(--mint);
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 620;
+  margin-left: 2px;
+}
+.personal-tools,
+.personal-month {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.personal-tools {
+  justify-content: space-between;
+}
+.personal-month {
+  gap: 0;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 13px;
+}
+.personal-month button {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 29px;
+  gap: 7px;
+  color: var(--subtle);
+  font-weight: 560;
+  font-size: 12px;
+}
+.personal-month button:hover {
+  color: var(--green);
+}
+.personal-month svg {
+  width: 15px;
+  height: 15px;
+}
+.personal-month button:nth-child(2) svg {
+  display: none;
+}
+.personal-home,
+.plans {
+  display: grid;
+  gap: var(--panel-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.family-wallet {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 84% 40%, #40b68d 0%, transparent 52%),
+    linear-gradient(118deg, #073f37 2%, #026a54 55%, #169473);
+  box-shadow: 0 9px 19px -7px #00534447;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.wallet-top {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(136px, 35vw, 182px);
+  padding: 15px 20px 19px;
+  flex: 1;
+}
+.wallet-top:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url(/household.svg) right bottom / min(55%, 300px) auto no-repeat;
+  pointer-events: none;
+}
+.wallet-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e1f8ef;
+  font-size: 13px;
+  font-weight: 500;
+}
+.wallet-title button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 36px;
+  margin-left: -5px;
+  color: #d5f1e8;
+}
+.wallet-amount,
+.wallet-amount:hover {
+  display: block;
+  width: max-content;
+  max-width: 77%;
+  overflow-wrap: anywhere;
+  color: white;
+  font-size: clamp(28px, 7.8vw, 38px);
+  letter-spacing: -1.15px;
+  line-height: 1.2;
+  font-weight: 670;
+  margin: 1px 0 10px;
+  text-shadow: 0 2px 5px #003d3660;
+}
+.wallet-link,
+.wallet-link:hover {
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 510;
+  color: #d7fbeb;
+  gap: 2px;
+  padding-block: 4px;
+}
+.wallet-flow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: #002f2f5c;
+  padding: 15px 0 16px;
+  border-top: 1px solid #fff2;
+}
+.wallet-flow > a,
+.wallet-flow > a:hover {
+  padding: 0 5px 0 clamp(13px, 4.5vw, 24px);
+  color: #d3eee8;
+  font-size: 12px;
+  font-weight: 440;
+  gap: 10px;
+}
+.wallet-flow > a + a {
+  border-left: 1px solid #fff3;
+}
+.wallet-flow strong {
+  font-size: clamp(16px, 4.25vw, 22px);
+  letter-spacing: -0.42px;
+  color: white;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.wallet-flow span {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #89f5c6;
+  background: #66efb023;
+  flex: none;
+}
+.wallet-flow svg {
+  width: 18px;
+  stroke-width: 2.3;
+}
+.wallet-flow > a + a span {
+  background: #ffb29929;
+  color: #ffb4a0;
+}
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  padding: 5px 0 3px;
+  margin-inline: -6px;
+}
+.shortcuts button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-direction: column;
+  color: var(--ink);
+  font-size: clamp(11px, 2.95vw, 13px);
+  font-weight: 560;
+  line-height: 1.25;
+  letter-spacing: -0.15px;
+}
+.shortcut {
+  width: 51px;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  transition: transform 0.18s;
+  flex: none;
+}
+.shortcuts button:hover span {
+  transform: translateY(-2px);
+}
+.shortcut svg {
+  stroke-width: 2.1;
+}
+.tone0 {
+  background: #ffe6e0;
+  color: #cd472e;
+}
+.tone1 {
+  background: #d2f5e8;
+  color: #007957;
+}
+.tone2 {
+  background: #eae7ff;
+  color: #6142cd;
+}
+.tone3 {
+  background: #ffedce;
+  color: #ae6014;
+}
+.dark .shortcut {
+  filter: brightness(0.85);
+}
+.personal-panel,
+.personal .card {
+  display: block;
+  border-radius: var(--round);
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--panel-shadow);
+  padding: var(--edge);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.personal-panel h2,
+.personal .card h2 {
+  font-size: 16px;
+  letter-spacing: -0.44px;
+  font-weight: 670;
+}
+.personal-panel > .row > a {
+  gap: 1px;
+  font-size: 12.5px;
+}
+.pocket-budget,
+.pocket-budget:hover {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  color: var(--ink);
+  gap: 13px;
+}
+.pocket-budget > .row svg {
+  color: var(--muted);
+}
+.budget-body {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.progress-dial {
+  width: 83px;
+  height: 83px;
+  position: relative;
+  flex: none;
+}
+.progress-dial div {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.progress-dial svg {
+  width: 100%;
+  height: 100%;
+}
+.progress-dial b {
+  font-size: 19px;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+.progress-dial small {
+  font-size: 11px;
+}
+.budget-copy strong {
+  font-size: 24px;
+  letter-spacing: -0.8px;
+}
+.budget-foot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 470;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.budget-foot strong {
+  margin-left: auto;
+  color: var(--green);
+}
+.pocket-tabs {
+  display: flex;
+  gap: 5px;
+  margin: 12px 0 1px;
+}
+.pocket-tabs button {
+  min-width: 67px;
+  border-radius: 40px;
+  padding: 7px 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 550;
+  min-height: 35px;
+}
+.pocket-tabs [aria-pressed='true'] {
+  background: var(--mint);
+  color: var(--green);
+}
+.personal .txline {
+  font-size: 14px;
+  gap: 11px;
+  padding-block: 14px;
+}
+.personal .txline b:not(.green) {
+  color: var(--ink);
+}
+.personal .badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+}
+.personal .txline > .truncate strong {
+  font-weight: 600;
+}
+.personal .txline small {
+  font-size: 12px;
+}
+.personal .txmember {
+  display: none;
+}
+.personal .txdate {
+  display: block;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--muted);
+}
+.personal .txdate small {
+  display: none;
+}
+.pocket-recent .txline:last-child,
+.pocket-bill:last-child {
+  padding-bottom: 3px;
+}
+.pocket-bill {
+  display: flex;
+  gap: 10px;
+  padding-block: 12px;
+  color: var(--ink);
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.pocket-bill:last-child {
+  border: 0;
+}
+.pocket-bill b {
+  margin-left: auto;
+}
+.pocket-bills > .row {
+  margin-bottom: 4px;
+}
+.pocket-goal {
+  display: block;
+  color: var(--ink);
+  padding-top: 15px;
+  font-size: 14px;
+}
+.pocket-goal .meter {
+  height: 7px;
+}
+.personal .who {
+  display: flex;
+  color: var(--ink);
+  font-size: 15px;
+  gap: 10px;
+  background: var(--bg);
+  border-radius: 16px;
+  padding: 12px;
+}
+.personal .who svg {
+  margin-left: auto;
+}
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.menu-grid a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  font-weight: 540;
+  font-size: 12px;
+  line-height: 1.25;
+  gap: 8px;
+  padding: 10px 3px;
+  min-height: 74px;
+  background: var(--bg);
+  border-radius: 14px;
+  text-align: center;
+  color: var(--ink);
+}
+.menu-grid svg {
+  color: var(--green);
+}
+.menu-grid a:hover {
+  background: var(--mint);
+}
+.personal .card.filters {
+  display: flex;
+  padding: 12px;
+}
+.personal .compact-filter > :not(:first-child, .show-filters) {
+  display: none;
+}
+.personal .compact-filter .show-filters {
+  color: var(--green);
+}
+.personal .ledger-totals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.personal .ledger-totals .card {
+  padding: 12px;
+  border-radius: 15px;
+}
+.personal .ledger-totals h2 {
+  font-size: clamp(14px, 3.7vw, 20px);
+}
+.personal dialog .choices button {
+  min-height: 70px;
+  white-space: normal;
+  color: var(--green);
+  background: var(--mint);
+  border: 0;
+  border-radius: 16px;
+}
+.personal dialog .buttons button {
+  min-height: 47px;
+}
+.personal dialog .amount {
+  height: 67px;
+  border-radius: 15px;
+  font-size: 29px;
+  background: var(--bg);
+}
+@media (max-width: 480px) {
+  .personal-title:not(.welcome) .personal-tools {
+    width: 100%;
+  }
+  .personal-tools > .primary {
+    min-height: 42px;
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  .personal .chart.card {
+    padding: 14px;
+  }
+  .personal .personal-title.welcome h1 {
+    font-size: clamp(17px, 5.15vw, 23px);
+  }
+  .personal .filters input {
+    font-size: 16px;
+  }
+  .personal dialog .buttons button {
+    font-size: 12.5px;
+    padding: 0 9px;
+  }
+  .personal .ledger-totals .card {
+    padding: 11px 8px;
+  }
+  .personal .ledger-totals small {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 370px) {
+  .personal .txdate {
+    display: none;
+  }
+  .personal .tools > button,
+  .personal .bell {
+    min-width: 33px;
+  }
+  .personal .brand {
+    font-size: 16px;
+  }
+  .personal .wallet-top {
+    padding-inline: 15px;
+  }
+  .wallet-flow > a {
+    gap: 6px;
+  }
+  .personal .personal-month button {
+    min-width: 26px;
+    font-size: 11px;
+  }
+  .personal .personal-title.welcome h1 {
+    font-size: 17px;
+  }
+  .personal-title.welcome .wave {
+    display: none;
+  }
+}
+@media (min-width: 520px) {
+  .personal {
+    --edge: 22px;
+  }
+  .personal .status {
+    display: flex;
+    margin-right: 12px;
+  }
+  .personal-month button:nth-child(2) svg {
+    display: block;
+  }
+  .personal-month button {
+    min-width: 36px;
+    font-size: 13px;
+  }
+  .wallet-top {
+    padding: 22px 28px;
+  }
+  .personal .txmember {
+    display: flex;
+  }
+  .personal .txdate small {
+    display: block;
+  }
+  .budget-body {
+    gap: 26px;
+  }
+  .progress-dial {
+    width: 96px;
+    height: 96px;
+  }
+}
+@media (min-width: 900px) {
+  .personal {
+    --edge: 24px;
+    --panel-gap: 22px;
+    --inset: 32px;
+    padding-bottom: 28px;
+  }
+  .personal main {
+    max-width: 1180px;
+    padding-block: 32px;
+  }
+  .personal header {
+    max-width: none;
+    padding-inline: max(var(--inset), calc((100% - 1116px) / 2));
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    height: 76px;
+  }
+  .personal .popover {
+    right: max(var(--inset), calc((100% - 1116px) / 2));
+  }
+  .personal .brand {
+    font-size: 21px;
+    gap: 10px;
+  }
+  .personal .logo {
+    width: 36px;
+    height: 36px;
+  }
+  .personal .tools {
+    gap: 9px;
+  }
+  .personal .phone-nav {
+    display: none;
+  }
+  .wide-nav {
+    display: flex;
+    gap: 8px;
+  }
+  .wide-nav > a,
+  .wide-nav > button {
+    min-height: 40px;
+    padding: 0 14px;
+    flex-direction: row;
+    gap: 7px;
+    font-size: 14px;
+  }
+  .wide-nav .chosen {
+    background: var(--mint);
+  }
+  .wide-nav svg {
+    width: 18px;
+    height: 18px;
+  }
+  .personal-title {
+    margin: 0 0 24px;
+  }
+  .personal-title h1 {
+    font-size: 29px;
+  }
+  .personal-title.welcome > div:first-child > a {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .role-tag {
+    font-size: 11px;
+  }
+  .personal-home {
+    grid-template-columns: minmax(0, 1.53fr) minmax(0, 1fr);
+    grid-template-areas: 'balance budget' 'actions actions' 'recent plans';
+    align-items: start;
+  }
+  .family-wallet {
+    grid-area: balance;
+    align-self: stretch;
+  }
+  .pocket-budget {
+    grid-area: budget;
+    align-self: stretch;
+  }
+  .shortcuts {
+    grid-area: actions;
+    margin: 0;
+    gap: var(--panel-gap);
+    padding: 0;
+  }
+  .pocket-recent {
+    grid-area: recent;
+  }
+  .plans {
+    grid-area: plans;
+  }
+  .wallet-top:before {
+    background-size: min(53%, 360px) auto;
+  }
+  .wallet-top {
+    padding: 25px 30px;
+    min-height: 182px;
+  }
+  .wallet-title {
+    font-size: 15px;
+  }
+  .wallet-amount {
+    font-size: 40px;
+    max-width: 65%;
+    margin-top: 5px;
+  }
+  .wallet-link {
+    font-size: 13px;
+  }
+  .wallet-flow > a {
+    font-size: 13px;
+    gap: 13px;
+    padding-left: 30px;
+  }
+  .wallet-flow span {
+    width: 40px;
+    height: 40px;
+  }
+  .wallet-flow svg {
+    width: 21px;
+    height: 21px;
+  }
+  .personal-panel h2,
+  .personal .card h2 {
+    font-size: 18px;
+  }
+  .shortcuts button {
+    flex-direction: row;
+    font-size: 15px;
+    justify-content: flex-start;
+    padding: 16px 20px;
+    gap: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: var(--panel-shadow);
+    border-radius: 19px;
+  }
+  .shortcut {
+    width: 46px;
+    border-radius: 15px;
+  }
+  .shortcuts button:hover {
+    border-color: var(--green);
+  }
+  .progress-dial {
+    width: 115px;
+    height: 115px;
+  }
+  .progress-dial b {
+    font-size: 25px;
+  }
+  .budget-copy strong {
+    font-size: 28px;
+  }
+  .budget-copy small,
+  .budget-foot {
+    font-size: 13.5px;
+  }
+  .personal .txline {
+    padding-block: 15px;
+  }
+  .personal .txline strong {
+    font-size: 14.5px;
+  }
+  .personal .txline b,
+  .pocket-bill b {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shortcuts button:hover span {
+    transform: none;
+  }
+}
+@media print {
+  .personal-nav,
+  .personal header,
+  .shortcuts,
+  .personal .personal-tools {
+    display: none;
+  }
+}
+.personal .txline .truncate small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.personal .ledger .txline {
+  flex: 1;
+}
+.personal .paid-by {
+  display: none;
+}
+@media (max-width: 519px) {
+  .personal .paid-by {
+    display: inline;
+  }
+  .personal .tools .status:not(.red) {
+    display: flex;
+    position: absolute;
+    right: var(--inset);
+    bottom: calc(50% - 18px);
+    font-size: 0;
+    gap: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .personal .status i {
+    box-shadow: 0 0 0 2px var(--card);
+    width: 9px;
+    height: 9px;
+  }
+  .personal .status[title='Local demo'] i,
+  .personal .status[title='Connecting'] i,
+  .personal .status[title='Reconnecting'] i {
+    background: var(--muted);
+  }
+}

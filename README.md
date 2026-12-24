@@ -13,9 +13,11 @@ npm ci
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Open [localhost](http://127.0.0.1:3000). With both Supabase variables absent, development mode loads the disposable Patel Family database in PGlite. The preview runs as Rajesh, the seeded owner. It is a shared in-memory SQL sandbox with no login or user switching. It resets on process restart. Keep it on loopback, use sample data only and expect a short startup delay. The header says “Local demo”. The demo polls for updates and has no external file storage or scheduler. Production never enables this mode.
+Open [localhost](http://127.0.0.1:3000). With both Supabase variables absent, development mode loads the disposable Patel Family database in PGlite. The preview runs as Rajesh, the seeded owner. Switch between [Rahul’s member dashboard](http://127.0.0.1:3000/demo/member), [Neha’s viewer dashboard](http://127.0.0.1:3000/demo/viewer) and [Rajesh’s owner dashboard](http://127.0.0.1:3000/demo/owner) from the top-right profile menu. This selection applies to the browser session. All preview links return 404 when Supabase is configured or in production. It is a shared in-memory SQL sandbox with no login. It resets on process restart. Keep it on loopback, use sample data only and expect a short startup delay. The header says “Local demo”. The demo polls for updates and has no external file storage or scheduler. Production never enables this mode.
 
 The app uses webpack and the TypeScript compiler API. The package lock was assembled with locally cached packages while the npm registry was unavailable. The installed Next.js release is 16.5.3. Verify the lock with a clean online installation and check dependency advisories before release.
+
+Member and viewer accounts use a personal home screen. Members can use the center + button on mobile to record spending, income, splits and goal contributions. Viewers have shortcuts to read family records with no financial editing controls. Tap More for the rest of the family features. Owner and admin accounts use the management dashboard. Restart an already running development server after updating the sample seed to load the viewer role.
 
 ## Supabase Cloud
 

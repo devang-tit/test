@@ -54,10 +54,11 @@ import {
 } from './common'
 import { Button } from './ui/button'
 import { translator } from '@/lib/i18n'
-import { browser, demo } from '@/lib/config'
+import { browser, demo, previewUsers } from '@/lib/config'
 import type { Data } from '@/lib/money'
 import { mutate, refresh } from '@/app/actions'
 import { Dashboard } from './dashboard'
+import { PersonalNav, PersonalHome, PersonalMenu, PersonalTitle } from './personal'
 import { Pages } from './pages'
 import { Editor } from './forms'
 type Props = { initial: Data; user: string; today: string; hour: number }
@@ -135,6 +136,14 @@ function Shell({ initial, user, today, hour }: Props) {
     retry: 1,
   })
   const [profile, setProfile] = useState(false)
+  useEffect(() => {
+    if (!profile) return
+    function dismiss(event: PointerEvent) {
+      if (event.target instanceof Element && !event.target.closest('.popover,.user')) setProfile(false)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [profile])
   const [clock, setClock] = useState({ today, hour })
   useEffect(() => {
     const tick = setInterval(() => {
@@ -178,7 +187,13 @@ function Shell({ initial, user, today, hour }: Props) {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        field.current?.focus()
+        if (field.current) field.current.focus()
+        else {
+          history.pushState(null, '', '/transactions')
+          requestAnimationFrame(() =>
+            document.querySelector<HTMLInputElement>('[aria-label="Filter transactions"]')?.focus(),
+          )
+        }
       }
       if (e.key === 'Escape') {
         show(false)
@@ -211,6 +226,7 @@ function Shell({ initial, user, today, hour }: Props) {
   useEffect(() => {
     if (
       !data?.family ||
+      data.profile?.id !== user ||
       data.family.id !== fid ||
       !data.family_members.some((m) => m.user_id === user && m.active)
     ) {
@@ -277,7 +293,7 @@ function Shell({ initial, user, today, hour }: Props) {
     const queryKey = ['family', fid, user]
     let prior: Data | undefined
     try {
-      const command = { key: crypto.randomUUID(), family_id: fid, ...p }
+      const command = { key: crypto.randomUUID(), family_id: fid, ...p, actor: user }
       if (!navigator.onLine && p.op === 'transaction' && !p.id && !p.receipt && p.kind === 'expense') {
         await enqueue(user + fid, command)
         toast('Draft saved until this tab closes. Keep it open to sync.')
@@ -323,10 +339,13 @@ function Shell({ initial, user, today, hour }: Props) {
   }
   if (
     !data?.family ||
+    data.profile?.id !== user ||
     data.family.id !== fid ||
     !data.family_members.some((m) => m.user_id === user && m.active)
   )
     return null
+  const role = data.family_members.find((m) => m.active && m.user_id === user)?.role
+  const personal = role === 'member' || role === 'viewer'
   return (
     <Context.Provider
       value={viewModel({
@@ -347,41 +366,73 @@ function Shell({ initial, user, today, hour }: Props) {
     >
       <div
         className={
-          'app ' + (theme ? 'dark ' : '') + (collapsed ? 'collapsed ' : '') + (drawer ? 'drawer' : '')
+          'app ' +
+          (personal ? 'personal ' : '') +
+          (theme ? 'dark ' : '') +
+          (collapsed ? 'collapsed ' : '') +
+          (drawer ? 'drawer' : '')
         }
       >
-        {drawer && <button aria-label="Close menu" className="shade" onClick={() => show(false)} />}
-        <Sidebar path={path} />
+        {drawer && !personal && (
+          <button aria-label="Close menu" className="shade" onClick={() => show(false)} />
+        )}
+        {personal ? (
+          drawer && (
+            <PersonalMenu groups={groups}>
+              <Install />
+              {!demo && <Logout />}
+            </PersonalMenu>
+          )
+        ) : (
+          <Sidebar path={path} />
+        )}
         <div className="content">
-          <header>
-            <div className="inline">
-              <button className="desktop" aria-label="Toggle sidebar" onClick={toggle}>
-                <PanelLeft size={20} />
-              </button>
-              <button className="mobile" aria-label="Menu" onClick={() => show(true)}>
-                <Menu />
-              </button>
-              <div className="search">
-                <Search size={18} />
-                <input
-                  ref={field}
-                  aria-label="Search transactions"
-                  placeholder={translate('Search transactions...')}
-                  value={search}
-                  onChange={(e) => {
-                    setSearch(e.target.value)
-                    if (path !== 'transactions') go('transactions')
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') go('transactions')
-                  }}
-                />
-                <kbd>⌘ K</kbd>
+          <header aria-label={data.family.name}>
+            {personal ? (
+              <>
+                <Link to="dashboard" className="brand">
+                  <span className="logo" />
+                  <span>
+                    Ghar <em>Kharch</em>
+                  </span>
+                </Link>
+                <PersonalNav path={path} desktop />
+              </>
+            ) : (
+              <div className="inline">
+                <button className="desktop" aria-label="Toggle sidebar" onClick={toggle}>
+                  <PanelLeft size={20} />
+                </button>
+                <button className="mobile" aria-label="Menu" onClick={() => show(true)}>
+                  <Menu />
+                </button>
+                <div className="search">
+                  <Search size={18} />
+                  <input
+                    ref={field}
+                    aria-label="Search transactions"
+                    placeholder={translate('Search transactions...')}
+                    value={search}
+                    onChange={(e) => {
+                      setSearch(e.target.value)
+                      if (path !== 'transactions') go('transactions')
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') go('transactions')
+                    }}
+                  />
+                  <kbd>⌘ K</kbd>
+                </div>
               </div>
-            </div>
+            )}
             <div className="inline tools">
-              <small className="desktop">{dateLabel(clock.today, 'EEE, dd MMM yyyy')}</small>
-              <small className={'status ' + (error || status === 'Offline' ? 'red' : '')}>
+              {!personal && (
+                <small className="desktop">{dateLabel(clock.today, 'EEE, dd MMM yyyy')}</small>
+              )}
+              <small
+                title={error ? 'Retrying' : status}
+                className={'status ' + (error || status === 'Offline' ? 'red' : '')}
+              >
                 <i />
                 {error ? 'Retrying' : status}
               </small>
@@ -390,6 +441,7 @@ function Shell({ initial, user, today, hour }: Props) {
               </button>
               <Alerts />
               <button
+                aria-expanded={profile}
                 className="inline user"
                 aria-label="Profile menu"
                 onClick={() => setProfile(!profile)}
@@ -401,6 +453,26 @@ function Shell({ initial, user, today, hour }: Props) {
             {profile && (
               <div className="popover stack">
                 <strong>{data.profile.name}</strong>
+                <small className="capitalize">
+                  {data.family_members.find((m) => m.active && m.user_id === user)?.role}
+                </small>
+                {demo &&
+                  (['owner', 'member', 'viewer'] as const)
+                    .filter((key) => previewUsers[key] !== user)
+                    .map((key) => (
+                      <button
+                        key={key}
+                        className="textbutton"
+                        onClick={() => location.replace('/demo/' + key)}
+                      >
+                        View as{' '}
+                        {
+                          { owner: 'Rajesh (owner)', member: 'Rahul (member)', viewer: 'Neha (viewer)' }[
+                            key
+                          ]
+                        }
+                      </button>
+                    ))}
                 <Link to="profile">Profile</Link>
                 <Link to="settings">Settings</Link>
                 {!demo && <Logout />}
@@ -415,12 +487,20 @@ function Shell({ initial, user, today, hour }: Props) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.18 }}
             >
-              {path === 'dashboard' ? <Dashboard /> : <Pages path={path} />}
+              {path === 'dashboard' ? (
+                personal ? (
+                  <PersonalHome />
+                ) : (
+                  <Dashboard />
+                )
+              ) : (
+                <Pages path={path} />
+              )}
             </motion.div>
           </main>
         </div>
-        <Bottom />
-        <Editor modal={modal} close={() => setModal(null)} />
+        {personal ? <PersonalNav path={path} /> : <Bottom />}
+        <Editor key={role} modal={modal} close={() => setModal(null)} />
       </div>
     </Context.Provider>
   )
@@ -568,6 +648,21 @@ function Heading({ path, setPeriod }: { path: string; setPeriod: (n: number) => 
     'calendar',
   ].includes(path)
   const label = action[path] || 'Add Transaction'
+  if (!manager) {
+    const memberAction =
+      write && ['expenses', 'income', 'shopping-list', 'split-expenses', 'transactions'].includes(path)
+        ? label
+        : undefined
+    return (
+      <PersonalTitle
+        path={path}
+        title={title}
+        monthly={month}
+        setPeriod={setPeriod}
+        action={memberAction}
+      />
+    )
+  }
   return (
     <div className="heading row">
       <div>

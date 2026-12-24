@@ -16,7 +16,7 @@ begin
  perform public.act(jsonb_build_object('op','create','key',gen_random_uuid(),'name','Patel Family','amount',6000000));
  select family_id,id into f,mid from public.family_members where user_id=users_[2];members_[2]:=mid;
  for i in 1..4 loop
- if i<>2 then insert into public.family_members(user_id,name,role,relationship,family_id) values(users_[i],names[i]||' Patel',(array['member','owner','admin','member'])[i],(array['Son','Self','Wife','Daughter'])[i],f) returning id into mid;members_[i]:=mid; end if;
+ if i<>2 then insert into public.family_members(user_id,name,role,relationship,family_id) values(users_[i],names[i]||' Patel',(array['member','owner','admin','viewer'])[i],(array['Son','Self','Wife','Daughter'])[i],f) returning id into mid;members_[i]:=mid; end if;
  end loop;
  select id into cash from public.accounts where family_id=f;
  select id into upi from public.payment_methods where family_id=f and name='UPI';

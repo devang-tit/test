@@ -89,8 +89,27 @@ const types: Record<string, string> = {
   'Add Transaction': 'expense',
 }
 export function Editor({ modal, close }: { modal: Modal | null; close: () => void }) {
-  const { t, open, manager, d } = useApp()
-  if (!modal) return null
+  const { t, open, manager, d, write } = useApp()
+  if (!modal || (!write && modal.name !== 'Edit Profile')) return null
+  if (
+    !manager &&
+    [
+      'Transfer Money',
+      'Add Bill',
+      'Create Budget',
+      'Family Settings',
+      'Invite Member',
+      'Create Goal',
+      'Add Account',
+      'Pay bill',
+      'Reconcile',
+      'Withdraw',
+      'Copy Budget',
+      'Add Category',
+      'Payment method',
+    ].includes(modal.name)
+  )
+    return null
   return (
     <Dialog title={t(modal.name)} close={close}>
       {modal.name === 'Quick actions' ? (
@@ -98,7 +117,7 @@ export function Editor({ modal, close }: { modal: Modal | null; close: () => voi
           {[
             'Add Expense',
             'Add Income',
-            ...(manager ? ['Transfer Money', 'Add Bill', 'Create Budget'] : []),
+            ...(manager ? ['Transfer Money', 'Add Bill', 'Create Budget'] : ['Split Expenses']),
             ...(d.savings_goals.length ? ['Add Savings'] : []),
           ].map((x) => (
             <button key={x} onClick={() => open(x)}>
@@ -114,7 +133,7 @@ export function Editor({ modal, close }: { modal: Modal | null; close: () => voi
   )
 }
 function Form({ modal, close }: { modal: Modal; close: () => void }) {
-  const { d, me, t, current, members, manager, run, today, pending, live } = useApp()
+  const { d, me, t, current, members, manager, run, today, pending, live, write } = useApp()
   const { name: label, id, duplicate } = modal
   const tx = d.transactions.find((x) => x.id === id)
   const [kind, setKind] = useState(tx?.kind || types[label])
@@ -562,7 +581,7 @@ function Form({ modal, close }: { modal: Modal; close: () => void }) {
           )}
           {op === 'profile' && (
             <>
-              {file('avatar')}
+              {write && file('avatar')}
               <Field
                 name="relationship"
                 label="Relationship"

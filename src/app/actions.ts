@@ -34,6 +34,7 @@ export async function mutate(input: Record<string, unknown>) {
     const user = await identity()
     if (!user) throw Error('Sign in again')
     const p = schema.parse(input)
+    if (p.actor && p.actor !== user) throw Error('Session changed. Reload this tab.')
     if (!['create', 'join', 'preview', 'read', 'profile'].includes(p.op)) {
       const role = demo
         ? (await snapshot(user)).family_members.find(

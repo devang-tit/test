@@ -1,4 +1,28 @@
-const rows = `Dashboard|डैशबोर्ड|ડેશબોર્ડ
+const rows = `Viewer|दर्शक|દર્શક
+Family balance|परिवार का बैलेंस|પરિવારનું બેલેન્સ
+Hide balance|बैलेंस छिपाएँ|બેલેન્સ છુપાવો
+Show balance|बैलेंस दिखाएँ|બેલેન્સ બતાવો
+Mine|मेरे|મારા
+Back|वापस|પાછા
+History|इतिहास|ઇતિહાસ
+Bills|बिल|બિલ
+Quick actions|त्वरित कार्य|ઝડપી કાર્યો
+Previous month|पिछला महीना|ગયા મહિને
+Next month|अगला महीना|આવતો મહિનો
+Budget not set|बजट तय नहीं है|બજેટ નક્કી નથી
+Over budget|बजट से अधिक|બજેટથી વધુ
+used|उपयोग हुआ|વપરાયું
+days left|दिन शेष|દિવસ બાકી
+day|दिन|દિવસ
+of|/|/
+Due|देय|ચૂકવવાનું
+Overdue|समय सीमा पार|મુદત વીતી
+Filters|फ़िल्टर|ફિલ્ટર
+Done|हो गया|થઈ ગયું
+Select expenses|खर्च चुनें|ખર્ચ પસંદ કરો
+Expense|खर्च|ખર્ચ
+Refund|वापसी|રિફંડ
+Dashboard|डैशबोर्ड|ડેશબોર્ડ
 Transactions|लेन-देन|વ્યવહારો
 Income|आय|આવક
 Expenses|खर्च|ખર્ચ
