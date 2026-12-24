@@ -333,7 +333,12 @@ export function Ledger({ page }: { page: string }) {
               {['Newest', 'Oldest'].includes(sort) && (!i || key(rows[i - 1]) !== key(x)) && (
                 <h3>{dateLabel(x.date, group === 'Daily' ? 'dd MMMM yyyy' : 'MMMM yyyy')}</h3>
               )}
-              <div className="inline ledger">
+              <div
+                className={
+                  'inline ledger ' +
+                  (group === 'Daily' && ['Newest', 'Oldest'].includes(sort) ? 'dated' : '')
+                }
+              >
                 {!reports &&
                   write &&
                   (!compact || bulk) &&

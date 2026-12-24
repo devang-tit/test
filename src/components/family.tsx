@@ -146,9 +146,10 @@ export function Settings() {
               <option value="gu">ગુજરાતી</option>
             </select>
           </label>
-          <Button variant="outline" onClick={toggleTheme}>
-            {theme ? 'Light' : 'Dark'} theme
-          </Button>
+          <button role="switch" aria-checked={theme} className="switchrow" onClick={toggleTheme}>
+            Dark theme
+            <span className="switch" />
+          </button>
           {!demo && (
             <>
               <NextLink href="/reset-password">Change password</NextLink>

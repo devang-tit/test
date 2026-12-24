@@ -25,28 +25,70 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Link, useApp, Avatar, Empty, Line, Meter, Badge, dateLabel, Dialog, useUI } from './common'
+import { motion } from 'motion/react'
 import { money, sum, pct } from '@/lib/money'
 import { Spending } from './dashboard'
 
 const roleName = (role: string) => role[0].toUpperCase() + role.slice(1)
 
-export function PersonalNav({ path, desktop = false }: { path: string; desktop?: boolean }) {
+export const parentOf = (path: string) =>
+  path.startsWith('transactions/')
+    ? 'transactions'
+    : path.startsWith('accounts/')
+      ? 'accounts'
+      : path.startsWith('family/')
+        ? 'family'
+        : 'dashboard'
+
+const pill = (
+  <motion.span
+    className="tab-pill"
+    layoutId="tab-pill"
+    transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+  />
+)
+
+export function PersonalNav({
+  path,
+  desktop = false,
+  compact = false,
+}: {
+  path: string
+  desktop?: boolean
+  compact?: boolean
+}) {
   const { open, write, t } = useApp()
   const { show } = useUI()
-  const tab = (to: string, label: string, Icon: LucideIcon) => (
-    <Link to={to} className={path === to || path.startsWith(to + '/') ? 'chosen' : ''}>
-      <Icon />
-      {t(label)}
-    </Link>
+  const tab = (to: string, label: string, Icon: LucideIcon) => {
+    const chosen = path === to || path.startsWith(to + '/')
+    return (
+      <Link to={to} className={chosen ? 'chosen' : ''}>
+        {chosen && !desktop && pill}
+        <Icon />
+        <span className="tab-label">{t(label)}</span>
+      </Link>
+    )
+  }
+  const more = !['dashboard', 'transactions', 'reports'].includes(path.split('/')[0])
+  const tabs = (
+    <>
+      {tab('dashboard', 'Home', House)}
+      {tab('transactions', 'History', ArrowLeftRight)}
+      {tab('reports', 'Reports', ChartNoAxesCombined)}
+      <button onClick={() => show(true)} className={more ? 'chosen' : ''}>
+        {more && !desktop && pill}
+        <LayoutGrid />
+        <span className="tab-label">{t('More')}</span>
+      </button>
+    </>
   )
   return (
     <div
       role="navigation"
       aria-label="Main"
-      className={'personal-nav ' + (desktop ? 'wide-nav' : 'phone-nav')}
+      className={'personal-nav ' + (desktop ? 'wide-nav' : 'phone-nav') + (compact ? ' compact' : '')}
     >
-      {tab('dashboard', 'Home', House)}
-      {tab('transactions', 'History', ArrowLeftRight)}
+      {desktop ? tabs : <div className="tabs">{tabs}</div>}
       {write && !desktop && (
         <button
           className="new-entry"
@@ -56,18 +98,25 @@ export function PersonalNav({ path, desktop = false }: { path: string; desktop?:
           <Plus />
         </button>
       )}
-      {tab('reports', 'Reports', ChartNoAxesCombined)}
-      <button
-        onClick={() => show(true)}
-        className={
-          !['dashboard', 'transactions', 'reports'].includes(path.split('/')[0]) ? 'chosen' : ''
-        }
-      >
-        <LayoutGrid />
-        {t('More')}
-      </button>
     </div>
   )
+}
+
+const tints: Record<string, string> = {
+  expenses: '#d9442f',
+  income: '#1b8a4b',
+  accounts: '#0b6fd6',
+  budgets: '#b85c00',
+  bills: '#c2343f',
+  savings: '#6a4fd8',
+  'shopping-list': '#a8610a',
+  'split-expenses': '#0a7d8c',
+  insights: '#946200',
+  family: '#0b6fd6',
+  'family/invitations': '#1b8a4b',
+  activity: '#5b6673',
+  settings: '#5b6673',
+  help: '#6a4fd8',
 }
 
 export function PersonalMenu({
@@ -91,21 +140,29 @@ export function PersonalMenu({
         </div>
         <ChevronRight size={18} />
       </Link>
-      <div className="menu-grid">
-        {groups
-          .flatMap(([, items]) => items)
-          .filter(
-            ([key]) =>
-              !['dashboard', 'reports', 'transactions', 'notifications'].includes(key) &&
-              (manager || key !== 'family/invitations'),
-          )
-          .map(([key, label, Icon]) => (
-            <Link key={key} to={key}>
-              <Icon size={20} />
-              {t(label)}
-            </Link>
-          ))}
-      </div>
+      {groups.map(([group, items]) => {
+        const rows = items.filter(
+          ([key]) =>
+            !['dashboard', 'reports', 'transactions', 'notifications'].includes(key) &&
+            (manager || key !== 'family/invitations'),
+        )
+        return (
+          <section key={group} className="menu-section">
+            <h3>{t(group)}</h3>
+            <div className="menu-list">
+              {rows.map(([key, label, Icon]) => (
+                <Link key={key} to={key}>
+                  <span className="menu-icon" style={{ background: tints[key] }}>
+                    <Icon size={17} />
+                  </span>
+                  <span>{t(label)}</span>
+                  <ChevronRight size={17} />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )
+      })}
       {children}
     </Dialog>
   )
@@ -124,7 +181,7 @@ export function PersonalTitle({
   setPeriod: (n: number) => void
   action?: string
 }) {
-  const { d, me, t, hour, period, current, open } = useApp()
+  const { d, me, t, hour, period, current, open, phone } = useApp()
   const home = path === 'dashboard'
   return (
     <div className={'personal-title ' + (home ? 'welcome ' : '') + (monthly ? 'monthly' : '')}>
@@ -142,18 +199,11 @@ export function PersonalTitle({
         </div>
       ) : (
         <div className="inline">
-          <Link
-            to={
-              path.startsWith('transactions/')
-                ? 'transactions'
-                : path.startsWith('accounts/')
-                  ? 'accounts'
-                  : 'dashboard'
-            }
-            className="roundButton"
-          >
-            <ArrowLeft size={20} aria-label={t('Back')} />
-          </Link>
+          {!phone && (
+            <Link to={parentOf(path)} className="roundButton">
+              <ArrowLeft size={20} aria-label={t('Back')} />
+            </Link>
+          )}
           <h1>{t(title)}</h1>
         </div>
       )}
@@ -174,9 +224,13 @@ export function PersonalTitle({
             </div>
           )}
           {action && (
-            <button className="primary" onClick={() => open(action)}>
-              <Plus size={16} />
-              {t(action)}
+            <button
+              className="primary"
+              aria-label={phone ? t(action) : undefined}
+              onClick={() => open(action)}
+            >
+              <Plus size={phone ? 23 : 16} />
+              {!phone && t(action)}
             </button>
           )}
         </div>

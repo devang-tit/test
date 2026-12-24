@@ -1,0 +1,587 @@
+/* iOS 26 style phone interface. Everything is scoped to .phone or small screens, apart from .switch. */
+.switchrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-weight: 560;
+  text-align: left;
+}
+.switch,
+.phone .check input[type='checkbox'] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 30px;
+  border: 0;
+  border-radius: 30px;
+  background: rgb(120 130 135 / 45%);
+  transition: background 0.22s;
+  cursor: pointer;
+}
+.switch::after,
+.phone .check input[type='checkbox']::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 34px;
+  height: 24px;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 22%);
+  transition: transform 0.26s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+[aria-checked='true'] > .switch,
+.phone .check input[type='checkbox']:checked {
+  background: #1f9d57;
+}
+[aria-checked='true'] > .switch::after,
+.phone .check input[type='checkbox']:checked::after {
+  transform: translateX(18px);
+}
+
+.phone {
+  --round: 28px;
+  --edge: 18px;
+  --lens: rgb(255 255 255 / 46%);
+  --lens-edge:
+    inset 1px 1px 1px rgb(255 255 255 / 92%), inset -1px -1px 1px rgb(255 255 255 / 55%),
+    inset 0 -6px 12px -8px rgb(255 255 255 / 70%), 0 0 0 0.5px rgb(8 60 52 / 12%),
+    0 10px 28px -8px rgb(6 50 44 / 28%);
+  --lens-blur: blur(16px) saturate(190%) brightness(1.05);
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Geist, 'Noto Sans Devanagari',
+    'Noto Sans Gujarati', sans-serif;
+}
+.phone.dark {
+  --lens: rgb(30 58 58 / 52%);
+  --lens-edge:
+    inset 1px 1px 1px rgb(255 255 255 / 30%), inset -1px -1px 1px rgb(255 255 255 / 14%),
+    0 0 0 0.5px rgb(0 0 0 / 45%), 0 12px 30px -8px rgb(0 0 0 / 60%);
+  --lens-blur: blur(16px) saturate(180%) brightness(0.92);
+}
+
+/* Navigation bar: no solid bar, only floating glass controls over a soft fade. */
+.phone header,
+.phone.dark header {
+  min-height: calc(62px + env(safe-area-inset-top));
+  border: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.phone header::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -22px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(color-mix(in srgb, var(--bg) 78%, transparent), transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(#000 58%, transparent);
+  mask-image: linear-gradient(#000 58%, transparent);
+  transition: opacity 0.2s;
+}
+.phone.scrolled header::before {
+  opacity: 1;
+}
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.navtitle {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.scrolled .navtitle {
+  opacity: 1;
+  transform: none;
+}
+.glass-circle,
+.phone .tools,
+.phone-nav .tabs,
+.phone .personal-month {
+  background: var(--lens);
+  border: 0;
+  box-shadow: var(--lens-edge);
+  -webkit-backdrop-filter: var(--lens-blur);
+  backdrop-filter: var(--lens-blur);
+}
+.glass-circle,
+.glass-circle:hover {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding-right: 2px;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.phone .tools {
+  flex: none;
+  height: 44px;
+  padding: 0 4px;
+  border-radius: 44px;
+}
+.phone .tools > button,
+.phone .bell {
+  min-width: 42px;
+  color: var(--ink);
+}
+.phone .tools .user {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  margin: 0;
+}
+.phone .tools .user .avatar {
+  outline: 0;
+  box-shadow: none;
+}
+/* The glass capsule is the positioning box for the status dot and message. */
+.phone .tools .status:not(.red) {
+  right: 5px;
+  bottom: 5px;
+}
+.phone .tools .status.red {
+  top: calc(100% + 4px);
+  right: 8px;
+}
+.phone .dated .txdate {
+  display: none;
+}
+.phone .popover {
+  top: calc(100% + 4px);
+  border: 0;
+  border-radius: 26px;
+  box-shadow:
+    var(--lens-edge),
+    0 24px 60px -12px rgb(4 40 36 / 45%);
+  transform-origin: top right;
+  animation: pop 0.24s cubic-bezier(0.2, 1.1, 0.4, 1);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+/* Large titles */
+.phone .personal-title {
+  gap: 12px;
+  margin: 4px 2px 18px;
+}
+.phone .personal-title:not(.welcome) > .inline {
+  flex: 1;
+  min-width: 0;
+}
+.phone .personal-title:not(.welcome) h1 {
+  font-size: clamp(27px, 8.2vw, 34px);
+  font-weight: 740;
+  line-height: 1.15;
+  letter-spacing: -1.1px;
+}
+.phone .personal-title:not(.welcome) .personal-tools {
+  display: contents;
+}
+.phone .personal-tools > .primary {
+  order: 1;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+.phone .personal-month {
+  border-radius: 44px;
+}
+.phone .personal-title:not(.welcome) .personal-month {
+  order: 2;
+  flex: 1 0 100%;
+  justify-content: space-between;
+}
+.phone .personal-title:not(.welcome) .personal-month button {
+  min-width: 48px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.phone .personal-title:not(.welcome) .personal-month button:nth-child(2) {
+  flex: 1;
+}
+
+/* Tab bar with a detached add button */
+.phone-nav {
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  max-width: 520px;
+  padding: 0 16px calc(12px + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.phone-nav > * {
+  pointer-events: auto;
+}
+.phone-nav .tabs {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 40px;
+}
+.phone-nav .tabs > * {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  height: 54px;
+  border-radius: 34px;
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 600;
+  transition: height 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.phone-nav .tabs > .chosen {
+  color: var(--green);
+}
+.phone-nav .tabs svg {
+  position: relative;
+  width: 23px;
+  height: 23px;
+}
+.phone-nav .chosen svg {
+  fill: none;
+}
+.tab-label {
+  position: relative;
+}
+.phone-nav .tab-label {
+  height: 14px;
+  line-height: 14px;
+  white-space: nowrap;
+  transition:
+    height 0.24s,
+    opacity 0.16s;
+}
+.tab-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+  background: rgb(6 95 75 / 13%);
+  box-shadow: inset 0 0.5px 1px rgb(255 255 255 / 60%);
+}
+.dark .tab-pill {
+  background: rgb(255 255 255 / 14%);
+  box-shadow: inset 0 0.5px 1px rgb(255 255 255 / 25%);
+}
+.phone-nav.compact .tabs > * {
+  height: 42px;
+}
+.phone-nav.compact .tab-label {
+  height: 0;
+  opacity: 0;
+}
+.phone-nav .new-entry,
+.phone-nav .new-entry:hover {
+  align-self: flex-end;
+  width: 62px;
+  min-height: 0;
+  height: 62px;
+  margin: 0;
+  border: 0;
+  color: white;
+  background: linear-gradient(155deg, rgb(10 140 104 / 94%), rgb(3 88 66 / 94%));
+  box-shadow:
+    inset 1px 1px 1px rgb(255 255 255 / 55%),
+    inset -1px -1px 1px rgb(255 255 255 / 22%),
+    0 10px 24px -6px rgb(3 88 66 / 60%);
+  transition:
+    width 0.28s cubic-bezier(0.2, 0.9, 0.3, 1),
+    height 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.phone-nav.compact .new-entry {
+  width: 50px;
+  height: 50px;
+}
+
+/* Inset grouped lists. Separators start after the icon. */
+.phone .card,
+.phone .personal-panel {
+  border-radius: var(--round);
+  border: 0;
+  box-shadow:
+    inset 0 1px 1px var(--edge-light),
+    0 0 0 0.5px rgb(8 60 52 / 7%),
+    0 12px 30px -18px rgb(6 50 44 / 35%);
+}
+.phone .family-wallet {
+  border-radius: 32px;
+}
+.phone .txline,
+.phone .ledger {
+  position: relative;
+  border: 0;
+}
+.phone .pocket-recent .txline:not(:last-child)::after,
+.phone .ledger::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 51px;
+  height: 1px;
+  background: var(--border);
+}
+.phone .txline:hover {
+  background: transparent;
+}
+.phone .txline strong {
+  font-size: 15.5px;
+  letter-spacing: -0.25px;
+}
+.phone .txline b {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.phone .badge {
+  border-radius: 13px;
+}
+.phone .shortcut {
+  width: 56px;
+  border-radius: 50%;
+}
+.phone .ledger input[type='checkbox'] {
+  appearance: none;
+  border: 1.5px solid var(--field-edge);
+  border-radius: 50%;
+}
+.phone .ledger input[type='checkbox']:checked {
+  border-color: transparent;
+  background: #1f9d57
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 11.500 3.500 3.500L16 8'/%3E%3C/svg%3E")
+    center/contain;
+}
+.phone .check {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+
+/* Capsule controls */
+.phone .primary,
+.phone .outlineBtn,
+.phone .destructive {
+  min-height: 48px;
+  border-radius: 48px;
+  font-size: 15px;
+}
+.phone .outlineBtn {
+  border: 0;
+  box-shadow:
+    inset 0 1px 1px var(--edge-light),
+    0 0 0 0.5px var(--field-edge);
+}
+.phone .rowactions .textbutton,
+.phone .pocket-tabs button {
+  border-radius: 44px;
+}
+.phone input:not([type='checkbox']),
+.phone select,
+.phone textarea {
+  border-radius: 16px;
+}
+.phone .filters > input:first-child {
+  border-radius: 44px;
+  padding-inline: 18px;
+}
+.phone .segmented {
+  padding: 3px;
+  border-radius: 40px;
+}
+.phone .segmented button {
+  border-radius: 38px;
+}
+.phone .segmented .selected {
+  box-shadow: 0 3px 10px -2px rgb(6 50 44 / 25%);
+}
+
+/* More menu, laid out like the iOS Settings app */
+.menu-section h3 {
+  margin: 0 0 7px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  text-transform: none;
+}
+.menu-list {
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--glass);
+  box-shadow: inset 0 1px 1px var(--edge-light);
+}
+.menu-list a,
+.menu-list a:hover {
+  position: relative;
+  display: flex;
+  gap: 13px;
+  min-height: 52px;
+  padding: 0 14px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 450;
+  letter-spacing: -0.3px;
+}
+.menu-list a:active {
+  transform: none;
+  background: var(--hover);
+}
+.menu-list a > svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.menu-list a:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  bottom: 0;
+  left: 57px;
+  height: 1px;
+  background: var(--border);
+}
+.menu-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: white;
+}
+
+/* Sheets float inside the screen edges */
+@media (max-width: 620px) {
+  .phone dialog {
+    width: calc(100% - 16px);
+    max-width: none;
+    max-height: calc(100dvh - 70px - env(safe-area-inset-top));
+    margin: auto 8px calc(8px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 38px;
+    scrollbar-width: none;
+    box-shadow:
+      inset 1px 1px 1px var(--edge-light),
+      0 24px 70px rgb(3 28 26 / 40%);
+  }
+  .phone dialog > .stack {
+    padding-bottom: 20px;
+  }
+  .phone dialog[open] {
+    animation-duration: 0.36s;
+    animation-timing-function: cubic-bezier(0.2, 1, 0.3, 1);
+  }
+  .phone .sheet-head {
+    padding-top: 22px;
+  }
+  .phone dialog form > .buttons {
+    margin-bottom: -20px;
+    padding-bottom: 20px;
+  }
+  .phone .sheet-head h2 {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+  }
+  .phone .sheet-head button {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    border-radius: 50%;
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .phone .sheet-head button::after {
+    content: '';
+    position: absolute;
+    width: 48px;
+    height: 48px;
+  }
+  .phone dialog .choices button {
+    border: 0;
+    border-radius: 26px;
+    box-shadow: inset 0 1px 1px var(--edge-light);
+  }
+  .phone dialog .amount {
+    height: 84px;
+    border-radius: 26px;
+    font-size: 38px;
+    font-weight: 680;
+    text-align: center;
+  }
+  .card.auth {
+    border-radius: 38px 38px 0 0;
+  }
+  .auth .primary,
+  .auth .outlineBtn {
+    border-radius: 52px;
+  }
+  .auth input:not([type='checkbox']),
+  .auth select {
+    border-radius: 18px;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .phone {
+    --lens: var(--glass-solid) !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .phone,
+  .phone.dark {
+    --lens: var(--glass-solid);
+    --lens-edge: 0 0 0 1px var(--field-edge);
+    --lens-blur: none;
+  }
+  .phone header::before {
+    background: var(--glass-solid);
+    -webkit-mask-image: none;
+    mask-image: none;
+    inset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone .popover {
+    animation: none;
+  }
+  .switch::after,
+  .navtitle,
+  .phone-nav .tabs > *,
+  .phone-nav .new-entry {
+    transition: none;
+  }
+}

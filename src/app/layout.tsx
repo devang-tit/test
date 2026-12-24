@@ -2,6 +2,7 @@ import './globals.css'
 import './personal.css'
 import './mobile.css'
 import './glass.css'
+import './ios.css'
 import { Toaster } from 'sonner'
 import { PwaSetup } from '@/components/pwa'
 export const metadata = {
@@ -11,7 +12,7 @@ export const metadata = {
   appleWebApp: { capable: true, title: 'Swarnika' },
 }
 export const viewport = {
-  themeColor: '#059669',
+  themeColor: '#d9f3e8',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',

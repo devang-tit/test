@@ -59,7 +59,7 @@ import { browser, demo, previewUsers } from '@/lib/config'
 import type { Data } from '@/lib/money'
 import { mutate, refresh } from '@/app/actions'
 import { Dashboard } from './dashboard'
-import { PersonalNav, PersonalHome, PersonalMenu, PersonalTitle } from './personal'
+import { PersonalNav, PersonalHome, PersonalMenu, PersonalTitle, parentOf } from './personal'
 import { Pages } from './pages'
 import { Editor } from './forms'
 type Props = { initial: Data; user: string; today: string; hour: number; phone?: boolean }
@@ -114,6 +114,10 @@ const groups: [string, [string, string, LucideIcon][]][] = [
     ],
   ],
 ]
+const titleOf = (path: string) =>
+  groups.flatMap((g) => g[1]).find((x) => x[0] === path)?.[1] ||
+  ({ calendar: 'Calendar', profile: 'Profile' } as Record<string, string>)[path] ||
+  'Details'
 export function Workspace(props: Props) {
   const [client] = useState(() => new QueryClient())
   return (
@@ -171,6 +175,28 @@ function Shell({ initial, user, today, hour, phone: guess = false }: Props) {
     }, 30000)
     return () => clearInterval(tick)
   }, [data?.family?.timezone])
+  const [scrolled, setScrolled] = useState(false)
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    if (!phone) return
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY)
+      setScrolled(y > 40)
+      // The tab bar shrinks while reading down and returns on the way up, as in iOS.
+      if (y < 60) setCompact(false)
+      else if (Math.abs(y - last) > 8) setCompact(y > last)
+      if (Math.abs(y - last) > 8) last = y
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [phone, path])
+  useEffect(() => {
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme ? '#0b2a28' : '#d9f3e8')
+  }, [theme])
   const field = useRef<HTMLInputElement>(null)
   const fid = initial.family.id
   const toggleTheme = () => {
@@ -381,6 +407,7 @@ function Shell({ initial, user, today, hour, phone: guess = false }: Props) {
           'app ' +
           (personal ? 'personal ' : '') +
           (phone ? 'phone ' : '') +
+          (phone && scrolled ? 'scrolled ' : '') +
           (theme ? 'dark ' : '') +
           (collapsed ? 'collapsed ' : '') +
           (drawer ? 'drawer' : '')
@@ -401,7 +428,16 @@ function Shell({ initial, user, today, hour, phone: guess = false }: Props) {
         )}
         <div className="content">
           <header aria-label={data.family.name}>
-            {personal ? (
+            {phone && path !== 'dashboard' ? (
+              <div className="navbar">
+                <Link to={parentOf(path)} className="glass-circle">
+                  <ChevronLeft size={24} aria-label={translate('Back')} />
+                </Link>
+                <span className="navtitle" aria-hidden="true">
+                  {translate(titleOf(path))}
+                </span>
+              </div>
+            ) : personal ? (
               <>
                 <Link to="dashboard" className="brand">
                   <span className="logo" />
@@ -512,7 +548,7 @@ function Shell({ initial, user, today, hour, phone: guess = false }: Props) {
             </motion.div>
           </main>
         </div>
-        {personal ? <PersonalNav path={path} /> : <Bottom />}
+        {personal ? <PersonalNav path={path} compact={compact} /> : <Bottom />}
         <Editor key={role} modal={modal} close={() => setModal(null)} />
       </div>
     </Context.Provider>
@@ -609,10 +645,7 @@ function Sidebar({ path }: { path: string }) {
 }
 function Heading({ path, setPeriod }: { path: string; setPeriod: (n: number) => void }) {
   const { period, current, hour, me, t, write, manager, phone, open } = useApp()
-  const title =
-    groups.flatMap((g) => g[1]).find((x) => x[0] === path)?.[1] ||
-    ({ calendar: 'Calendar', profile: 'Profile' } as Record<string, string>)[path] ||
-    'Details'
+  const title = titleOf(path)
   const action: Record<string, string> = {
     expenses: 'Add Expense',
     income: 'Add Income',
