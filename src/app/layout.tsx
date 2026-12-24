@@ -1,6 +1,7 @@
 import './globals.css'
 import './personal.css'
 import './mobile.css'
+import './glass.css'
 import { Toaster } from 'sonner'
 import { PwaSetup } from '@/components/pwa'
 export const metadata = {
