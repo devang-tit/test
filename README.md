@@ -1,4 +1,4 @@
-# Ghar Kharch · घर खर्च
+# Swarnika · स्वर्णिका
 
 A shared household ledger built with Next.js App Router, React, strict TypeScript, PostgreSQL and Supabase. The interface supports rupees, family budget cycles, transaction search, account transfers, bills, goals, shopping, settlement tracking, reports and household management.
 

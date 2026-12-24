@@ -18,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ path?: string
   if (!configured && !demo)
     return (
       <main className="center">
-        <h1>Ghar Kharch</h1>Configure Supabase to continue. See README.md.
+        <h1>Swarnika</h1>Configure Supabase to continue. See README.md.
       </main>
     )
   const user = await identity()

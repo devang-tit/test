@@ -39,7 +39,7 @@ export function Pages({ path }: { path: string }) {
       return <Settings />
     case 'help':
       return (
-        <Card title="Ghar Kharch · घर खर्च">
+        <Card title="Swarnika · स्वर्णिका">
           <div className="stack">
             <p>
               Choose Add Transaction to record a purchase. Amounts are in rupees. Use an account for each

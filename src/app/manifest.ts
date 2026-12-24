@@ -1,7 +1,7 @@
 export default function manifest() {
   return {
-    name: 'Ghar Kharch',
-    short_name: 'Ghar Kharch',
+    name: 'Swarnika',
+    short_name: 'Swarnika',
     start_url: '/dashboard',
     display: 'standalone',
     theme_color: '#059669',

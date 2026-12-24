@@ -251,7 +251,7 @@ aside .brand {
 }
 .brand em {
   font-style: normal;
-  color: var(--green);
+  color: var(--amber);
 }
 .logo {
   background: url(/logo.svg) center/contain no-repeat;

@@ -128,7 +128,7 @@ export function Auth({
       <section className="card auth stack">
         <div className="brand">
           <span className="logo" />
-          Ghar Kharch
+          Swarnika
         </div>
         <h1>{titles[page]}</h1>
         {pending ? (

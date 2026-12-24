@@ -2,10 +2,10 @@ import './globals.css'
 import './personal.css'
 import { Toaster } from 'sonner'
 export const metadata = {
-  title: 'Ghar Kharch · Family finances',
+  title: 'Swarnika · Family finances',
   description: 'Shared household money management',
   icons: { icon: '/logo.svg', apple: '/icon192.png' },
-  appleWebApp: { capable: true, title: 'Ghar Kharch' },
+  appleWebApp: { capable: true, title: 'Swarnika' },
 }
 export const viewport = {
   themeColor: '#059669',

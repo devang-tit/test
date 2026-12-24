@@ -96,7 +96,7 @@ export function Ledger({ page }: { page: string }) {
         )
         .join('')
       download(
-        'Ghar-Kharch.xml',
+        'Swarnika.xml',
         '<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Ledger"><Table>' +
           xml +
           '</Table></Worksheet></Workbook>',
@@ -105,7 +105,7 @@ export function Ledger({ page }: { page: string }) {
       return
     }
     download(
-      'Ghar-Kharch.csv',
+      'Swarnika.csv',
       '\ufeff' +
         lines
           .map((line) =>

@@ -393,7 +393,7 @@ function Shell({ initial, user, today, hour }: Props) {
                 <Link to="dashboard" className="brand">
                   <span className="logo" />
                   <span>
-                    Ghar <em>Kharch</em>
+                    Swar<em>nika</em>
                   </span>
                 </Link>
                 <PersonalNav path={path} desktop />
@@ -572,7 +572,7 @@ function Sidebar({ path }: { path: string }) {
       <div className="brand">
         <span className="logo" />
         <span>
-          Ghar <em>Kharch</em>
+          Swar<em>nika</em>
         </span>
         <button aria-label="Close" className="mobile" onClick={() => show(false)}>
           <X />
